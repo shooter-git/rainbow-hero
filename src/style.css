@@ -91,6 +91,12 @@ body.live-title .level-list { overflow-y: auto; min-height: 0; padding: 4px 2px 
 .level-card h3 { margin: 0; font-size: 19px; }
 .level-card p { margin: 2px 0 0; font-size: 13px; opacity: .75; }
 .level-card.locked p { display: none; }
+.level-card.bonus { position: relative; margin-top: 10px; background: linear-gradient(100deg, #fff3d6, #ffe0ea); }
+.level-card.bonus::before { content: attr(data-ribbon); position: absolute; top: -15px; left: 10px; padding: 1px 10px; border: 3px solid var(--ink); border-radius: 12px; background: #e3262a; color: #fff; font-size: 14px; letter-spacing: 1px; animation: ribbon 1.6s ease-in-out infinite; }
+.level-card.bonus .icon { background: linear-gradient(160deg, #26306e, #5a4fa8); }
+.level-card .icon img { width: 48px; height: 48px; object-fit: contain; display: block; }
+@keyframes ribbon { 50% { transform: rotate(-3deg) scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .level-card.bonus::before { animation: none; } }
 .level-card .best { font-size: 20px; letter-spacing: 2px; }
 .level-card.locked { opacity: .55; cursor: default; box-shadow: 0 3px 0 var(--ink); }
 

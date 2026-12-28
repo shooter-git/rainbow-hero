@@ -14,7 +14,7 @@ SW = ROOT / "sw.js"
 patterns = [
     "index.html", "manifest.webmanifest", "vendor/three.min.js",
     "src/**/*.js", "src/**/*.css",
-    "assets/hero-head.png", "assets/hero-head-back.png", "assets/fonts/*.woff2", "assets/icon-*.png",
+    "assets/hero-head.png", "assets/hero-head-back.png", "assets/gingerbread*.webp", "assets/fonts/*.woff2", "assets/icon-*.png",
     "assets/models/*.glb", "assets/audio/audio-sources.json",
     # Sound effects are small, so both formats are stored up front. Music (~12 MB) is cached
     # the first time each track plays, so installing the app stays quick on a phone.

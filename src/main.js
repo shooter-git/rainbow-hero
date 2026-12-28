@@ -2,6 +2,7 @@
 import { Input } from './engine/input.js';
 import { Audio } from './engine/audio.js';
 import { LEVELS, MUSIC } from './levels/index.js';
+import { fileUrl } from './files.js';
 import MENU_ISLAND from './levels/menu.js';
 import { WEAPONS, GEAR, POWERS, byId, unlockedGear, unlockedPowers, startingWeapons } from './game/catalog.js';
 import { inSpaces, connectHost, hostTier, readSaved, writeSaved, hostReady, onHostCover, gamepads } from './host.js';
@@ -171,21 +172,25 @@ $('#weaponDone').addEventListener('click', () => { hideScreens(); game.setPaused
 function renderLevels() {
   const list = $('#levelList');
   list.innerHTML = '';
-  LEVELS.forEach((lv, i) => {
-    const best = save.best[lv.id];
+  // (The bonus world goes at the top: it's open from the start.)
+  const order = [...LEVELS.keys()].sort((a, b) => !!LEVELS[b].bonus - !!LEVELS[a].bonus);
+  for (const i of order) {
+    const lv = LEVELS[i], best = save.best[lv.id];
     // One list of worlds, each opening when the one before is finished (and any world you've
     // already finished stays open).
-    const open = save.unlockAll || save.cheat || i === 0 || !!best || !!save.best[LEVELS[i - 1].id];
+    const open = save.unlockAll || save.cheat || i === 0 || !!lv.bonus || !!best || !!save.best[LEVELS[i - 1].id];
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = `level-card${open ? '' : ' locked'}`;
+    b.className = `level-card${open ? '' : ' locked'}${lv.bonus ? ' bonus' : ''}`;
     b.disabled = !open;
     b.innerHTML = `<span class="icon">${open ? lv.icon || '🌈' : '🔒'}</span><span><h3></h3><p></p></span><span class="best">${best ? '★'.repeat(best.stars) + '☆'.repeat(3 - best.stars) : ''}</span>`;
-    b.querySelector('h3').textContent = `${i + 1}. ${lv.name}`;
+    b.querySelector('h3').textContent = lv.bonus ? lv.name : `${i + 1}. ${lv.name}`;
+    if (lv.bonus) b.dataset.ribbon = lv.bonus;
+    if (lv.art) { const img = new Image(); img.src = fileUrl(lv.art); img.alt = ''; img.draggable = false; b.querySelector('.icon').replaceChildren(img); }
     b.querySelector('p').textContent = open ? lv.intro : 'Finish the world before to open this one.';
     b.addEventListener('click', () => { playFull(); audio.play('tap'); startLevel(lv); });
     list.append(b);
-  });
+  }
 }
 
 async function ensureGame() {
@@ -406,12 +411,13 @@ const events = {
       writeSave();
     }
     $('#stars').innerHTML = [0, 1, 2].map((i) => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('');
-    $('#completeStats').textContent = `Crayons ${stats.crayons}/${stats.totalCrayons} · Stars ${stats.sparkles}/${stats.totalSparkles} · ${stats.seconds}s`;
+    $('#completeStats').textContent = `Crayons ${stats.crayons}/${stats.totalCrayons} · Stars ${stats.sparkles}${stats.sparkles > stats.totalSparkles ? ' (wow!)' : `/${stats.totalSparkles}`} · ${stats.seconds}s`;
     game.setPaused(true);
     const idx = LEVELS.indexOf(currentLevel);
-    const next = LEVELS[idx + 1];
+    // (After the bonus world: the first world you haven't finished.)
+    const nextIdx = currentLevel.bonus ? progress() : idx + 1, next = nextIdx === idx ? null : LEVELS[nextIdx];
     $('#nextBtn').textContent = next ? `Next: ${next.name}` : 'Play again';
-    $('#nextBtn').dataset.next = next ? String(idx + 1) : '';
+    $('#nextBtn').dataset.next = next ? String(nextIdx) : '';
     show('completeScreen');
   },
   gameover() { show('gameOverScreen'); },

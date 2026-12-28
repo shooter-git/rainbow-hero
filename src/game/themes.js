@@ -183,6 +183,12 @@ Object.assign(THEMES, {
     wood: { cap: '#ffd23f', body: '#c9a12a' }, cloud: { cap: '#ffffff', body: '#eef2f8' }, rail: { cap: '#e3262a', body: '#ffffff' },
     candy: { cap: '#ffffff', body: '#e3262a' },
   }, ['snowyPine', 'snowyPine', 'pine'], { snow: true, stars: 500, scatterDensity: 0.45, sunIntensity: 1.9 }),
+  // Candy Cane Lane: Christmas night, icing on gingerbread.
+  gingerbread: W(['#141a4e', '#5a4fa8', '#33307a'], '#5a5aa8', '#fff0dc', ['#dfe2ff', '#6a5fa8', 1.7], '#26306e', {
+    grass: { cap: '#dde3fb', body: '#b5733c' }, path: { cap: '#e9d3f2', body: '#b5733c' }, stone: { cap: '#ff5a6a', body: '#ffffff' },
+    candy: { cap: '#ffffff', body: '#ff5a6a' }, wood: { cap: '#ffffff', body: '#c9824a' }, cloud: { cap: '#ffffff', body: '#e4e9ff' },
+    rail: { cap: '#ffffff', body: '#ff5a6a' },
+  }, ['snowyPine', 'gumdrop', 'candyCane'], { snow: true, stars: 900, scatterDensity: 0.35, sunIntensity: 1.9, fogNear: 60, fogFar: 210 }),
   polar: W(['#070f33', '#23407f', '#16295e'], '#3a5a9a', '#dfe8ff', ['#cfe0ff', '#3f548f', 1.55], '#1f3f8a', {
     grass: { cap: '#ffffff', body: '#c9e4f5' }, stone: { cap: '#bff3ff', body: '#7fc8e8' }, cloud: { cap: '#ffffff', body: '#eaf6ff' },
     wood: { cap: '#e8453c', body: '#b8302a' }, path: { cap: '#f5fbff', body: '#c9e4f5' }, rail: { cap: '#ff8fc8', body: '#ffffff' },

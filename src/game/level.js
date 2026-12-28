@@ -119,7 +119,7 @@ export function requiredModels(data, loadout = {}) {
   ].filter(Boolean);
   const props = new Set([...(data.props || []).map((p) => p[0]), ...theme.scatter]);
   const extra = [];
-  if (data.boss) extra.push(...({ prism: ['boss_prism', 'crystal'], king: ['boss_king', 'slime'], moon: ['boss_moon', 'bat'], wyrm: ['boss_wyrm_head', 'boss_wyrm_segment', 'boss_wyrm_tail', 'ember'], scarecrow: ['boss_scarecrow', 'crow'] }[data.boss.type || 'prism']));
+  if (data.boss) extra.push(...({ prism: ['boss_prism', 'crystal'], king: ['boss_king', 'slime'], moon: ['boss_moon', 'bat'], wyrm: ['boss_wyrm_head', 'boss_wyrm_segment', 'boss_wyrm_tail', 'ember'], scarecrow: ['boss_scarecrow', 'crow'], gingerbread: [] }[data.boss.type || 'prism']));
   if ((data.traps || []).some((t) => t.kind === 'bell')) extra.push('bell');
   if ((data.enemies || []).some((e) => e[0] === 'bomber')) extra.push('bomb');
   for (const t of data.targets || []) if (t[4]) extra.push(t[4]);
@@ -507,10 +507,10 @@ export function buildLevel(data) {
   for (let i = 0; i < (data.space || data.noClouds ? 0 : 26); i++) addProp('cloud', cx + (random() - 0.5) * span * 1.4, 22 + random() * 18, cz + (random() - 0.5) * span, 1.5 + random() * 2.5, random() * 6);
   for (let i = 0; i < (data.space ? 0 : 22); i++) {
     const a = (i / 22) * Math.PI * 2;
-    addProp('hill', cx + Math.cos(a) * span * 0.9, waterY, cz + Math.sin(a) * span * 0.7, 18 + random() * 22, 0);
+    addProp(theme.snow ? 'snowHill' : 'hill', cx + Math.cos(a) * span * 0.9, waterY, cz + Math.sin(a) * span * 0.7, 18 + random() * 22, 0);
   }
   for (const [type, items] of scatter) {
-    const big = type === 'cloud' || type === 'hill';
+    const big = type === 'cloud' || type === 'hill' || type === 'snowHill';
     const tiny = type === 'flower' || type === 'tulip' || type === 'mushroom';
     group.add(instancedProps(type, items, { outline: !big && !tiny, shadows: !big && !tiny }));
   }

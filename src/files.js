@@ -5,7 +5,7 @@
 // listing them here (`import.meta.glob` exists only in that build) puts them in the bundle and gives
 // their new addresses. Models are found by models.js the same way, through `new URL(…)`.
 const bundled = import.meta.env
-  ? import.meta.glob(['../assets/audio/**/*.{ogg,mp3,json}', '../assets/hero-head*.png'], {
+  ? import.meta.glob(['../assets/audio/**/*.{ogg,mp3,json}', '../assets/hero-head*.png', '../assets/gingerbread*.webp'], {
       query: '?url',
       import: 'default',
       eager: true,

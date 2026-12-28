@@ -29,7 +29,11 @@ One 3D world, seen through cameras that change as you play. Rainbow gates announ
 | Top Down / Diorama | move where the stick points on screen |
 | Sky Ride | flies forward by itself; stick flies around the screen |
 
-**Worlds:** 31 in all, each switching between camera views: the 19 worlds from the classic 2D game, Camera Carnival (a tour of every view), ten stops Around the World (a pinball palace, a coral reef, Venice, Egypt, a farm, the Alps, Antarctica, a giant's kitchen, an upside-down sky kingdom and Saturn's rings) and a Christmas road trip. Worlds open in order; Settings has "Open all worlds".
+**Worlds:** 32 in all, each switching between camera views: the 19 worlds from the classic 2D game, Camera Carnival (a tour of every view), ten stops Around the World (a pinball palace, a coral reef, Venice, Egypt, a farm, the Alps, Antarctica, a giant's kitchen, an upside-down sky kingdom and Saturn's rings) and a Christmas road trip. Worlds open in order; Settings has "Open all worlds".
+
+**New boss:** Candy Cane Lane, open from the start, ends at a cosy gingerbread house that turns out to have teeth. The Gingerbread Grump is another drawing come to life: a cut-paper house with candy cane arms and a crown of gumdrops lit like Christmas lights. He flings the gumdrops with his canes (the ones that miss stick around as bouncy pads). Shoot the lights off his roof or dodge until he runs out, then bonk him while he's dizzy.
+
+![The Gingerbread Grump flinging gumdrops](assets/screens/boss.jpg)
 
 **Toys, gear and powers** (all from the classic game, unlocking in the classic order):
 - 29 throwables, each with its own behavior (boomerangs, homing rockets, beams, chain lightning, duck swarms, meteors, stun clouds, paint puddles...). Aim is automatic. Tap the toy chip in the HUD (or Q / bumpers) to switch.

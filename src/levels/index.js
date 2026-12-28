@@ -24,8 +24,9 @@ carnival.icon = '🎡';
 
 import { TOUR } from './tour/index.js';
 import bucees from './bucees.js';
+import gingerbread from './gingerbread.js';
 
-export const LEVELS = [backyard, canyon, moon, storm, city, castle, lagoon, volcano, candy, attic, jungle, cosmic, shoebox, glasshouse, popsicle, parade, clockwork, crystal, observatory, carnival, ...TOUR, bucees];
+export const LEVELS = [backyard, canyon, moon, storm, city, castle, lagoon, volcano, candy, attic, jungle, cosmic, shoebox, glasshouse, popsicle, parade, clockwork, crystal, observatory, carnival, ...TOUR, bucees, gingerbread];
 
 export const MUSIC = {
   menu: 'assets/audio/menu-bed.ogg',

@@ -2,7 +2,7 @@
 // opens quickly on a phone and works with no internet. CACHE is named after the contents of the
 // files (tools/update_sw.py): publish a change and browsers fetch the new version in the
 // background, and the game moves to it on the title screen (src/app.js).
-const CACHE = 'rainbow-hero-3d-987623d64d';
+const CACHE = 'rainbow-hero-3d-877045a9da';
 const CORE = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const CORE = [
   './src/engine/thumbs.js',
   './src/engine/voices.js',
   './src/files.js',
+  './src/game/boss.js',
   './src/game/catalog.js',
   './src/game/costume.js',
   './src/game/enemies-data.js',
@@ -28,6 +29,8 @@ const CORE = [
   './src/game/extras.js',
   './src/game/game.js',
   './src/game/gear.js',
+  './src/game/gingerbread-art.js',
+  './src/game/gingerbread.js',
   './src/game/hero.js',
   './src/game/level.js',
   './src/game/mechanics.js',
@@ -53,6 +56,7 @@ const CORE = [
   './src/levels/clockwork.js',
   './src/levels/cosmic.js',
   './src/levels/crystal.js',
+  './src/levels/gingerbread.js',
   './src/levels/glasshouse.js',
   './src/levels/index.js',
   './src/levels/jungle.js',
@@ -81,6 +85,8 @@ const CORE = [
   './src/style.css',
   './assets/hero-head.png',
   './assets/hero-head-back.png',
+  './assets/gingerbread-icon.webp',
+  './assets/gingerbread.webp',
   './assets/fonts/fredoka-700.woff2',
   './assets/icon-180.png',
   './assets/icon-192.png',

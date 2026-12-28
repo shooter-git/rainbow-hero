@@ -1,7 +1,7 @@
 {
   "name": "Rainbow Hero Adventure",
   "short_name": "Rainbow Hero",
-  "description": "A child's drawing comes to life in a 3D platformer with 31 worlds, silly toys to throw and power suits.",
+  "description": "A child's drawing comes to life in a 3D platformer with 32 worlds, silly toys to throw and power suits.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

@@ -406,7 +406,7 @@ export class Game {
 
     if (view.control === 'tank') {
       h.heading = wrapAngle(h.heading + (mv.turn * view.turnRate - input.look.x * 2.2) * dt);
-    } else if (viewId === 'shoulder' || viewId === 'iso') {
+    } else if ((viewId === 'shoulder' || viewId === 'iso') && !(this.rig.watchK > 0.01)) { // (a boss's camera turns by itself)
       this.rig.orbit = clamp(this.rig.orbit - input.look.x * 1.6 * dt, -1.3, 1.3);
     }
 
@@ -630,7 +630,8 @@ export class Game {
       if (d > range || Math.abs(dy) > 6) continue;
       if (lane && Math.abs(dz * forwardOf(yaw).x - dx * forwardOf(yaw).z) > 1.8) continue;
       const a = Math.abs(wrapAngle(Math.atan2(-dz, dx) - yaw));
-      if (a > cone) continue;
+      // (Some bosses can be hit while running any which way, so you can dodge and still fight.)
+      if (a > cone && !e.anyWay) continue;
       const score = d * (1 + a);
       if (score < bestD) { bestD = score; best = e; }
     }
@@ -642,7 +643,7 @@ export class Game {
     const first = this.rig.view === 'first';
     const yaw = first ? h.heading : h.yaw;
     const target = this.aimTarget(yaw, first ? 0.5 : 0.7);
-    const f = forwardOf(yaw);
+    const f = target?.anyWay ? forwardOf(Math.atan2(-(target.z - h.z), target.x - h.x)) : forwardOf(yaw);
     const o = { x: h.x + f.x * 0.6, y: h.y + (first ? 1.2 : 1.05), z: h.z + f.z * 0.6 };
     // A power suit's attack replaces the throw while it's on.
     const powerCd = this.powers.attack(o, yaw, target);
@@ -925,6 +926,8 @@ export class Game {
     if (!h) return;
     const boss = this.mech.boss;
     this.rig.wantZoom = boss?.awake && boss.alive && ['iso', 'shoulder', 'top'].includes(this.rig.view) ? 1.6 : 1;
+    this.rig.watch = boss?.watch?.(h) || null;
+    if (this.rig.watch) this.rig.watch.touch = this.input.lastDevice === 'touch';
     this.rig.update(dt, this.heroView(), this.level.solids);
     const fp = this.rig.firstPerson > 0.5;
     this.underwaterCheck();
@@ -971,7 +974,8 @@ export class Game {
   weather(dt) {
     const th = this.level.theme, c = this.camera.position, p = this.particles;
     const n = (rate) => Math.random() < rate * dt;
-    const around = () => [c.x + (Math.random() - 0.5) * 30, c.z + (Math.random() - 0.5) * 30];
+    // (never right in front of the lens, where one snowflake would fill the screen)
+    const around = () => { const a = Math.random() * Math.PI * 2, r = 3 + Math.random() * 13; return [c.x + Math.cos(a) * r, c.z + Math.sin(a) * r]; };
     if (th.rain) for (let i = 0; i < 3; i++) if (n(30)) { const [x, z] = around(); p.spawn(x, c.y + 10, z, '#c9d8ff', 0.25, 1.2, -1, -16, 0); }
     if (th.snow && n(40)) { const [x, z] = around(); p.spawn(x, c.y + 8, z, '#ffffff', 0.35, 4, Math.sin(this.time || 0), -2, 0.3); }
     if (th.embers && n(25)) { const [x, z] = around(); p.spawn(x, c.y - 6, z, Math.random() < 0.5 ? '#ffa53a' : '#ff5e5e', 0.35, 3, 0, 3, 0); }

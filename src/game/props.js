@@ -95,6 +95,7 @@ export const PROP_SHAPES = {
     part(ball(1.05, 1), '#ffffff', { x: -1.3, y: -0.25 }),
     part(ball(0.8, 1), '#f3f6ff', { x: 0.4, y: 0.7, z: 0.3 }),
   ]),
+  snowHill: () => merge([part(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#cfd8f6')]),
   hill: () => merge([part(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#6ccf7a')]),
   crayonBox: () => merge([
     part(new RoundedBoxGeometry(1.2, 1.6, 0.6, 2, 0.06), '#2f7fe0', { y: 0.8 }),

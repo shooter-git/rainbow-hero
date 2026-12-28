@@ -1,7 +1,7 @@
 // One camera, many views. Each view computes where the camera wants to be; switching views
 // swoops the camera from its old spot to the new one along a raised arc.
 import { THREE } from './gfx.js';
-import { forwardOf, rightOf, damp, easeInOut, clamp } from '../core/math.js';
+import { forwardOf, rightOf, damp, easeInOut, clamp, wrapAngle } from '../core/math.js';
 import { cameraYaw } from '../core/views.js';
 import { rayCast } from '../core/physics.js';
 
@@ -103,6 +103,31 @@ export class CameraRig {
       pos = new THREE.Vector3(fx.x - cf.x * 11.5 * k, fx.y + 10 * k, fx.z - cf.z * 11.5 * k);
       look = fx.clone();
       fov = 34;
+      // A boss that asks for it (`watch`) gets a shot of his own: hero and boss always both in the
+      // picture, the hero in front. It swings round gently as the hero runs round the boss.
+      this.watchK = snap ? (this.watch ? 1 : 0) : damp(this.watchK || 0, this.watch ? 1 : 0, this.watch ? 2.2 : 1.4, dt);
+      if (!this.watch) { if (this.watchK > 0.01) this.orbit = damp(this.orbit, 0, 1.4, dt); this.watched = this.watchK > 0.01 ? this.watched : null; }
+      const w = this.watch || this.watched;
+      if (w && this.watchK > 0.001) {
+        const dx = w.x - hero.x, dz = w.z - hero.z, apart = Math.hypot(dx, dz), narrow = this.camera.aspect < 1;
+        const off = wrapAngle(Math.atan2(-dz, dx) - cy), slack = narrow ? 0.2 : 0.5;
+        if (this.watch && apart > 3.2 && Math.abs(off) > slack) this.orbit = wrapAngle(this.orbit + (off - Math.sign(off) * slack) * (snap ? 1 : 1 - Math.exp(-2.4 * dt)));
+        this.watched = { ...w };
+        const cr = rightOf(cy), wide = Math.abs(dx * cr.x + dz * cr.z), deep = Math.abs(dx * cf.x + dz * cf.z);
+        const half = Math.tan((narrow ? 50 : 38) * Math.PI / 360);
+        // How much of the screen's height is free (his health bar and the touch controls take some),
+        // and how far below the middle that part is.
+        const [free, low] = !w.touch ? [0.75, 0] : narrow ? [0.52, -0.02] : [0.68, 0.11];
+        const need = clamp(Math.max((deep * 0.5 + w.h) / 2 / half / free, (wide / 2 + 3.4) / half / this.camera.aspect), 13, 38);
+        this.watchD = snap || !this.watchD ? need : damp(this.watchD, need, 2.5, dt);
+        const mid = new THREE.Vector3(hero.x + dx * 0.5, w.y + w.h * 0.3 + hero.y * 0.2, hero.z + dz * 0.5);
+        mid.y += low * 2 * half * this.watchD;
+        this.watchMid = snap || !this.watchMid ? mid : this.watchMid.lerp(mid, 1 - Math.exp(-5 * dt));
+        const e = easeInOut(clamp(this.watchK * 1.02, 0, 1)), D = this.watchD;
+        pos.lerp(new THREE.Vector3(this.watchMid.x - cf.x * D * 0.88, this.watchMid.y + D * 0.475, this.watchMid.z - cf.z * D * 0.88), e);
+        look.lerp(this.watchMid, e);
+        fov += ((narrow ? 50 : 38) - fov) * e;
+      } else this.watchMid = null;
     } else {
       // chase, shoulder, rail: behind the hero looking down the course.
       const back = (v === 'rail' ? 7.5 : v === 'chase' ? 6.4 : 5.2) * Math.sqrt(tall);
