@@ -3,11 +3,11 @@
 import { THREE, createRenderer } from '../engine/gfx.js';
 import { CameraRig } from '../engine/cameraRig.js';
 import { VIEWS, stickToWorld, ControlLatch } from '../core/views.js';
-import { moveBody, floorHeight } from '../core/physics.js';
+import { moveBody, floorHeight, gateBetween } from '../core/physics.js';
 import { clamp, damp, dampAngle, forwardOf, rightOf, wrapAngle } from '../core/math.js';
 import { HeroModel, FirstPersonHands } from './hero.js';
 import { buildLevel, requiredModels } from './level.js';
-import { loadModels } from '../engine/models.js';
+import { loadModels, sceneryNear } from '../engine/models.js';
 import { Enemies, Particles, touching } from './entities.js';
 import { Arsenal } from './weapons.js';
 import { GearController } from './gear.js';
@@ -18,6 +18,8 @@ import { Mechanics } from './mechanics.js';
 import { WorldFeatures } from './world.js';
 import { WorldExtras } from './extras.js';
 import { Planets } from './planets.js';
+import { Arcade, POINTS } from './arcade.js';
+import { Trail } from './trails.js';
 
 const STEP = 1 / 120;
 const GRAVITY = 32;
@@ -62,6 +64,8 @@ export class Game {
     this.world = new WorldFeatures(this);
     this.extras = new WorldExtras(this);
     this.planets = new Planets(this);
+    this.arcade = new Arcade(this); // points, combos and the punch behind every hit
+    this.trail = new Trail(this.scene);
     this.heroModel = new HeroModel();
     this.scene.add(this.heroModel.root, this.heroModel.blob);
 
@@ -162,7 +166,10 @@ export class Game {
       stun: 0, shield: 0, invisible: false, time: 0,
     };
     this.applyLoadout(true);
-    this.startedAt = this.loadedAt = performance.now();
+    this.arcade.reset();
+    this.trail.clear();
+    this.freeze = 0; this.slow = null;
+    this.loadedAt = performance.now();
     this.deaths = 0;
     this.finished = false;
     const zone = level.zoneAt(sx, sy + 0.8, sz);
@@ -337,6 +344,8 @@ export class Game {
   // A dramatic slow-motion moment (super moves): time runs at `scale` for `dur` real seconds.
   slowMo(dur, scale = 0.3) { this.slow = { t: dur, scale }; }
   slowTime(dt) {
+    // (a hit holds the whole picture still for a blink: see arcade.js)
+    if (this.freeze > 0) { this.freeze -= dt; return 0; }
     if (!this.slow || this.slow.t <= 0) return dt;
     this.slow.t -= dt;
     return dt * this.slow.scale;
@@ -680,6 +689,7 @@ export class Game {
     h.maxHealth = h.baseMax = l.maxHealth || 3;
     h.health = Math.min(Math.max(h.health, 1), h.maxHealth);
     if (fresh) h.health = h.maxHealth;
+    this.trail.set(l.trail || null);
     this.gear.set(l.gear);
     this.powers.set(l.power);
     this.heroModel.setOutfit(this.gear.def, this.powers.def);
@@ -706,8 +716,9 @@ export class Game {
     this.emitHud();
   }
 
-  dropSparkles(e) {
-    this.hero.sparkles += 3;
+  dropSparkles(e, stomped = false) {
+    this.hero.sparkles += this.loadout.perks?.lucky ? 6 : 3;
+    this.arcade.kill(e, stomped);
     this.audio.play('sparkle', { pitch: 5 });
     this.emitHud();
   }
@@ -721,11 +732,11 @@ export class Game {
       if ((e.harmlessUntil || 0) > this.time) continue;
       if (e.def.stompable && h.vy < -1 && h.y > e.y + e.h * 0.4) {
         const killed = this.enemies.hit(e, 2, null);
-        if (killed) this.dropSparkles(e);
+        if (killed) this.dropSparkles(e, true);
+        this.arcade.stomp(e, killed);
         h.vy = this.input.held.jump ? 13 : 10.5;
         h.bounced = true;
         h.onGround = false;
-        this.audio.play('bounce');
         this.rig.shake(0.15);
       } else if (this.powers.active && this.powers.id === 'ninja') {
         // A ninja slices whatever runs into him instead of getting bumped.
@@ -751,6 +762,7 @@ export class Game {
         this.events.found?.(p.value);
         this.selectWeapon(p.value);
         this.audio.play('powerup');
+        this.arcade.add(POINTS.toy, { at: p, grow: 1 });
         const w = byId(WEAPONS, p.value);
         this.events.toast?.(`New toy: ${w.icon} ${w.name}!`);
       } else if (p.type === 'fuel') { this.gear.fuel = 100; this.audio.play('heart'); this.events.toast?.('Gear fuel full!'); }
@@ -758,7 +770,7 @@ export class Game {
     }
     // Pickups.
     const hx = h.x, hy = h.y + 0.9, hz = h.z;
-    const magnet = this.rig.view === 'side' ? 0 : 2.4;
+    const magnet = this.loadout.perks?.magnet ? 4.8 : this.rig.view === 'side' ? 0 : 2.4;
     for (const c of level.crayons) {
       if (c.taken) continue;
       if (dist3(hx, hy, hz, c.x, c.mesh.position.y, c.z) < 1.4) {
@@ -766,6 +778,8 @@ export class Game {
         c.mesh.visible = false;
         h.crayons++;
         this.audio.play('crayon');
+        this.arcade.add(POINTS.crayon, { at: { x: c.x, y: c.y + 1.2, z: c.z }, grow: 1, big: true, color: c.color });
+        this.arcade.rumble(60, 0.6);
         this.particles.burst(c.x, c.y, c.z, 26, [c.color, '#ffffff', '#ffe14d'], 6);
         this.events.toast?.(`Crayon ${h.crayons} of ${level.crayons.length}!`);
         this.emitHud();
@@ -777,7 +791,7 @@ export class Game {
       if (d < 1.15) {
         s.taken = true;
         h.sparkles++;
-        this.audio.play('sparkle', { pitch: (h.sparkles % 5) * 2 });
+        this.arcade.star(s);
         this.particles.spawn(s.x, s.y, s.z, '#fff6b0', 0.9, 0.35);
         this.emitHud();
       } else if (d < magnet) {
@@ -794,9 +808,12 @@ export class Game {
     }
     for (const cp of level.checkpoints) {
       if (cp.on || Math.hypot(h.x - cp.x, h.z - cp.z) > 4.8 || Math.abs(h.y - cp.y) > 4) continue;
+      // (not through a shut gate, or you'd come back on the far side of a boss you never beat)
+      if (this.mech.gates.some((g) => !g.open && gateBetween(g.solid, h.x, h.z, cp.x, cp.z))) continue;
       level.checkpoints.forEach((c) => { if (c.index <= cp.index && !c.on) { c.on = true; c.flag.material = c.flag.material.clone(); c.flag.material.color.set('#ffe14d'); } });
       h.respawn = { x: cp.x, y: cp.y + 0.1, z: cp.z };
       this.audio.play('checkpoint');
+      this.arcade.add(POINTS.checkpoint, { at: { x: cp.x, y: cp.y + 3, z: cp.z }, grow: 1 });
       this.particles.burst(cp.x, cp.y + 2.5, cp.z, 20, ['#ffe14d', '#ff6fae', '#4aa8ff']);
       this.events.toast?.('Checkpoint!');
     }
@@ -840,7 +857,7 @@ export class Game {
     h.hurt = 1.5;
     this.audio.play('hurt');
     this.rig.shake(0.35);
-    navigator.vibrate?.(60);
+    this.arcade.hurt();
     if (dir) { h.vx = dir.x * 9; h.vz = dir.z * 9; h.vy = 7; }
     this.emitHud();
     if (h.health <= 0 && !this.powers.saves(h)) this.gameOver();
@@ -850,6 +867,7 @@ export class Game {
     const h = this.hero;
     this.deaths++;
     h.health -= 1;
+    this.arcade.hurt();
     this.audio.play(this.rig.view === 'rail' ? 'hurt' : 'splash');
     if (h.health <= 0) { h.health = 0; this.gameOver(); return; }
     this.respawnHero();
@@ -881,6 +899,7 @@ export class Game {
       this.events.view?.(VIEWS[z.view], true);
     }
     this.latch.active = false;
+    this.trail?.clear();
   }
 
   retry() {
@@ -905,10 +924,12 @@ export class Game {
     this.audio.play('door');
     this.audio.jingle('win');
     this.particles.burst(h.x, h.y + 1.5, h.z, 60, ['#ff5e5e', '#ffa53a', '#ffe14d', '#62d66b', '#4aa8ff', '#b76ef0'], 8);
-    const secs = Math.round((performance.now() - this.startedAt) / 1000);
+    const crayons = h.crayons, totalCrayons = this.level.crayons.length;
+    const tally = this.arcade.tally({ health: h.health, crayons, totalCrayons, deaths: this.deaths });
     setTimeout(() => this.events.complete?.({
+      ...tally,
       crayons: h.crayons, totalCrayons: this.level.crayons.length,
-      sparkles: h.sparkles, totalSparkles: this.level.sparkles.length, seconds: secs, deaths: this.deaths,
+      sparkles: h.sparkles, totalSparkles: this.level.sparkles.length, deaths: this.deaths,
     }), 1400);
   }
 
@@ -929,6 +950,14 @@ export class Game {
     this.rig.watch = boss?.watch?.(h) || null;
     if (this.rig.watch) this.rig.watch.touch = this.input.lastDevice === 'touch';
     this.rig.update(dt, this.heroView(), this.level.solids);
+    // (in a boss fight, scenery between the camera and the hero dissolves)
+    sceneryNear.value = 0;
+    if (this.rig.watchK > 0.01) {
+      this.camera.updateMatrixWorld();
+      const e = this.camera.matrixWorldInverse.elements, away = (x, y, z) => -(e[2] * x + e[6] * y + e[10] * z + e[14]), far = away(h.x, h.y + 0.8, h.z);
+      sceneryNear.value = this.rig.watchK * Math.max(0, far - 5.5);
+      for (const s of this.level.signs) s.visible = s.userData.arch.visible = this.rig.watchK < 0.4 || away(s.position.x, h.y, s.position.z) > far + 1;
+    }
     const fp = this.rig.firstPerson > 0.5;
     this.underwaterCheck();
     const floorY = floorHeight(h.x, h.z, h.y + 0.1, this.level.solids);
@@ -964,6 +993,8 @@ export class Game {
     this.events.meters?.(this.gear.hud(), this.powers.hud());
     if (fp) this.hands.update(dt, h.speed);
     this.particles.update(dt);
+    this.arcade.update(dt);
+    this.trail.update(dt, h, this.camera, fp || !!h.invisible);
     // Sun and shadows follow the hero.
     this.placeSun(h.x, h.y, h.z);
     this.level.sky.position.copy(this.camera.position);

@@ -205,36 +205,21 @@ export class Gingerbread extends Boss {
   }
 
   // ---- The fight ------------------------------------------------------------------------------
-  get phase() { return this.hp > this.maxHp * 0.66 ? 0 : this.hp > this.maxHp * 0.33 ? 1 : 2; }
   // The camera keeps him and the hero both in the picture, from the garden gate on.
   watch(hero) { return this.alive || this.partyT < 7 ? (Math.hypot(hero.x - this.x, hero.z - this.z) < 27 ? { x: this.x, y: this.y, z: this.z, h: 5.8 } : null) : null; }
-  aimPoint() { return { ...super.aimPoint(), anyWay: this.awake && this.state !== 'wake' }; }
   get lit() { return this.crown.filter((c) => c.on); }
 
   wake() {
     if (this.awake) return;
     super.wake();
-    this.setState('wake');
     this.say('CHOMP!', '#ff5a50');
   }
 
-  say(text, color = '#ffe14d') { this.game.suits.word?.(text, this.x, this.py + this.height + 0.9, this.z, color); }
-
   // Shots knock the lights off his crown, one after another; with his crown on they hardly hurt
   // him. With it gone he's dizzy, and everything counts.
-  damage(n, stomp = false) {
-    if (!this.alive || this.state === 'wake' || (!stomp && this.guard > 0)) return;
-    const dizzy = this.state === 'dizzy';
-    if (!stomp) {
-      this.guard = 0.28;
-      n = dizzy ? 1 : 0.4;
-      if (!dizzy && this.lit.length && ++this.chips >= 4) { this.chips = 0; this.popLight(); }
-    }
-    this.hop = Math.max(this.hop, 0.25);
-    const was = this.phase;
-    super.damage(n);
-    if (this.alive && this.phase > was) this.say(['', 'GRRR!', 'MY GUMDROPS!'][this.phase], '#ff5a50');
-  }
+  chip(dizzy) { if (!dizzy && this.lit.length && ++this.chips >= 4) { this.chips = 0; this.popLight(); } }
+  damage(n, bonk = false) { const hp = this.hp; super.damage(n, bonk); if (this.alive && this.hp < hp) this.hop = Math.max(this.hop, 0.25); }
+  enrage() { this.say(['', 'GRRR!', 'MY GUMDROPS!'][this.phase], '#ff5a50'); }
   popLight() {
     const L = this.lit, c = L[Math.floor(Math.random() * L.length)], g = this.game;
     c.on = false;
@@ -418,6 +403,7 @@ export class Gingerbread extends Boss {
     this.pose(dt, hero);
     this.shockRing(dt, hero);
     this.bump(hero);
+    this.fence(hero);
   }
 
   // Bonk his roof when he's dizzy for a big hit; otherwise it's a bump (or a chomp).

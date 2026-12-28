@@ -177,19 +177,26 @@ void nearFade(float d) {
   if (k * 16.0 < m[int(p.y * 4.0 + p.x)] + 0.5) discard;
 }`;
 
+// Scenery can dissolve from further off (`sceneryNear`, in metres): in a boss fight, whatever stands
+// between the camera and the hero gets out of the way.
+export const sceneryNear = { value: 0 };
+
 // Vertex-colored toon material that also understands the "glow" attribute.
+// fade: true = dissolves right in front of the camera, 'scenery' = see above, false = never.
 const vcMats = {};
 export function vertexColorToon(fade = true) {
   if (vcMats[fade]) return vcMats[fade];
   const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
   m.onBeforeCompile = (s) => {
+    const far = fade === 'scenery';
+    if (far) s.uniforms.uNear = sceneryNear;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float glow;\nvarying float vGlow;\nvarying float vCamDist;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvCamDist = -mvPosition.z;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vGlow;\nvarying float vCamDist;\n${fade ? NEAR_FADE_GLSL : ''}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${fade ? 'nearFade(vCamDist);' : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying float vGlow;\nvarying float vCamDist;\n${far ? 'uniform float uNear;' : ''}\n${fade ? NEAR_FADE_GLSL : ''}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${fade ? `nearFade(vCamDist${far ? ' - uNear' : ''});` : ''}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow;');
   };
   m.customProgramCacheKey = () => `vctoon-${fade}`;

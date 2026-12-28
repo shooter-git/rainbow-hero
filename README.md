@@ -35,13 +35,19 @@ One 3D world, seen through cameras that change as you play. Rainbow gates announ
 
 ![The Gingerbread Grump flinging gumdrops](assets/screens/boss.jpg)
 
+**Points and combos:** everything good scores, and doing the next good thing before the combo clock runs out makes it all worth more, up to x8. Bouncing from one scribble to the next without landing is worth the most. Getting bumped only halves a combo. The finish screen adds up time, hearts, crayons and a no-bumps bonus, and each world remembers its best score. Hits freeze the picture for a blink and buzz the phone or gamepad (there's a switch in Settings).
+
+**Star shop:** stars collected in any world go in a jar, and buy trails (a rainbow ribbon, bubbles, hearts, music, snowflakes, a comet) and helpers (star magnet, longer combos, extra hearts, twice the stars). It's all play: there's nothing to pay for.
+
+**Bosses:** each has three rounds of rising trouble, and every attack shows where it's coming first, with a ring or a stripe on the floor. While they're up, throws only chip at them; their big moves leave them dizzy, squashed down low enough to jump on. A bonk on the head does the most and gives back a heart.
+
 **Toys, gear and powers** (all from the classic game, unlocking in the classic order):
 - 29 throwables, each with its own behavior (boomerangs, homing rockets, beams, chain lightning, duck swarms, meteors, stun clouds, paint puddles...). Aim is automatic. Tap the toy chip in the HUD (or Q / bumpers) to switch.
 - 21 gear pieces on the **Gear** button (fuel ring): hold for the jet pack, balloons, wings, copter...; tap for the trampoline, pogo, springs, bunny hops, dash, web swing. Fuel refills on the ground.
 - 16 power suits on the **Power** button (timer ring). While a suit is on, Throw uses its special attack. Ninja, Mech, Chicken Pal and Knight cover the head only while their power is active; every other costume keeps the face showing.
 - Choose gear and power on the title screen ("Gear & powers"); the waving hero tries them on. **Cheat mode** in Settings opens everything and gives 5 hearts (cheat runs don't save progress).
 
-**World features:** springs, moving platforms and lifts, updrafts, antigravity, speed boosts, sticky and slippery ground, lava/ink/spikes, ticking light gates, swinging bells, rolling tumbleweeds/gumballs/spools, targets that open gates (bullseyes, lanterns, jungle bells, postal seals), rain, snow, embers and bubbles. Bosses: the Scribble King, the Eraser Moon, the Wing Wyrm and the Prism Keeper.
+**World features:** springs, moving platforms and lifts, updrafts, antigravity, speed boosts, sticky and slippery ground, lava/ink/spikes, ticking light gates, swinging bells, rolling tumbleweeds/gumballs/spools, targets that open gates (bullseyes, lanterns, jungle bells, postal seals), rain, snow, embers and bubbles. Bosses: the Scribble King (inkblots, triple jumps and a whirl), the Eraser Moon (falls, dives and rolls), the Wing Wyrm (firebombs and a swoop with his whole long body), the Prism Keeper (fans of crystal and sweeping rainbow beams) and the Scarecrow King (bowling pumpkins, and he pops up out of the ground).
 
 **Controls:** touch joystick appears under your thumb (arrows show what the current view does), plus Jump, Throw, Gear and Power buttons. Keyboard: arrows/WASD, Space jump, X throw, J/Shift gear, E power, Q next toy, Esc pause. Gamepad: stick/D-pad, A jump, X throw, B gear, Y power, bumpers next toy, Start pause; menus work with D-pad + A/B.
 

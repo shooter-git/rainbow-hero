@@ -95,7 +95,7 @@ export default {
     { b: [-14, -10, -8, 36, 30, 8], view: 'side', lane: 0, gate: false },
     { b: [36, -10, -16, 100, 30, 16], view: 'iso' },
     { b: [100, -10, -20, MAZE_END, 30, 20], view: 'top' },
-    { b: [MAZE_END, -10, -17, 190, 30, 17], view: 'shoulder' },
+    { b: [MAZE_END, -10, -17, 190, 30, 17], view: 'iso' },
     { b: [190, -10, -8, 214, 30, 8], view: 'side', lane: 0 },
   ],
 
@@ -132,7 +132,7 @@ export default {
   ],
 
   gates: [{ id: 'arena', b: [189.4, 0, -3.2, 190.3, 3.2, 3.2] }],
-  boss: { type: 'scarecrow', x: 172, y: 0, z: 0, radius: 13, hp: 12, opens: 'arena' },
+  boss: { type: 'scarecrow', x: 172, y: 0, z: 0, radius: 13, opens: 'arena' },
 
   crayons: [
     [22, 4.8, 0],

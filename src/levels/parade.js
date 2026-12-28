@@ -106,7 +106,7 @@ export default {
   fireworks: [{ x: 30, y: 7, z: 0, every: 1.3, spread: 14 }, { x: 70, y: 7, z: 0, every: 1.5, spread: 14 }, { x: 196, y: 10, z: 6, every: 2, spread: 8 }],
 
   gates: [{ id: 'arena', b: [247.4, 0, -3.2, 248.3, 3.2, 3.2] }],
-  boss: { type: 'wyrm', x: 226, y: 0, z: 0, radius: 14, hp: 16, opens: 'arena' },
+  boss: { type: 'wyrm', x: 226, y: 0, z: 0, radius: 14, opens: 'arena' },
 
   crayons: [
     [54, 0, -3.2],

@@ -2,7 +2,7 @@
 // opens quickly on a phone and works with no internet. CACHE is named after the contents of the
 // files (tools/update_sw.py): publish a change and browsers fetch the new version in the
 // background, and the game moves to it on the title screen (src/app.js).
-const CACHE = 'rainbow-hero-3d-877045a9da';
+const CACHE = 'rainbow-hero-3d-f9ad26a674';
 const CORE = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const CORE = [
   './src/engine/thumbs.js',
   './src/engine/voices.js',
   './src/files.js',
+  './src/game/arcade.js',
   './src/game/boss.js',
   './src/game/catalog.js',
   './src/game/costume.js',
@@ -37,8 +38,10 @@ const CORE = [
   './src/game/planets.js',
   './src/game/powers.js',
   './src/game/props.js',
+  './src/game/shop.js',
   './src/game/suits.js',
   './src/game/themes.js',
+  './src/game/trails.js',
   './src/game/tumbleweed.js',
   './src/game/weapons.js',
   './src/game/world.js',

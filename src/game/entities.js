@@ -370,11 +370,13 @@ export class Enemies {
       this.audio.play('pop');
       this.particles.burst(e.x, e.y + e.h * 0.5, e.z, 22, ['#ff5e5e', '#ffd23f', '#5cc65a', '#4aa8ff', '#b76ef0']);
       this.game?.suits?.onHit?.(e, true, from);
+      this.game?.arcade?.onHit(e, true, from);
       return true;
     }
     this.audio.play('squish', { volume: 0.7 });
     if (from) { e.vx += from.x * 4; e.vz += from.z * 4; }
     this.game?.suits?.onHit?.(e, false, from);
+    this.game?.arcade?.onHit(e, false, from);
     return false;
   }
 

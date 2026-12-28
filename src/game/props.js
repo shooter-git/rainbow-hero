@@ -1,7 +1,7 @@
 // Scenery and collectible shapes, built as single vertex-colored geometries so every copy of
 // a prop in a level renders as one instanced draw call (plus one for its ink outline).
 import { THREE, toon, INK } from '../engine/gfx.js';
-import { hasModel, instanceGeometry, vertexColorToon, NEAR_FADE_GLSL } from '../engine/models.js';
+import { hasModel, instanceGeometry, vertexColorToon, NEAR_FADE_GLSL, sceneryNear } from '../engine/models.js';
 import { mergeGeometries, mergeVertices, RoundedBoxGeometry } from '../../vendor/three.min.js';
 import { tumbleweedGeometry } from './tumbleweed.js';
 
@@ -174,14 +174,16 @@ function instancedOutlineMaterial() {
       uniform vec3 color;
       varying float vCamDist;
       #include <fog_pars_fragment>
+      uniform float uNear;
       ${NEAR_FADE_GLSL}
-      void main() { nearFade(vCamDist); gl_FragColor = vec4(color, 1.0);
+      void main() { nearFade(vCamDist - uNear); gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`,
     side: THREE.BackSide,
     fog: true,
   });
+  instOutline.uniforms.uNear = sceneryNear;
   return instOutline;
 }
 
@@ -189,7 +191,7 @@ function instancedOutlineMaterial() {
 // items: [{ x, y, z, s, ry }]
 export function instancedProps(type, items, { outline = true, shadows = true } = {}) {
   const geo = propGeometry(type);
-  const mesh = new THREE.InstancedMesh(geo, vertexColorToon(), items.length);
+  const mesh = new THREE.InstancedMesh(geo, vertexColorToon('scenery'), items.length);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   items.forEach((it, i) => {
     q.setFromEuler(e.set(0, it.ry || 0, 0));

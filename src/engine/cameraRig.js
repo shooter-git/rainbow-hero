@@ -113,7 +113,7 @@ export class CameraRig {
         const off = wrapAngle(Math.atan2(-dz, dx) - cy), slack = narrow ? 0.2 : 0.5;
         if (this.watch && apart > 3.2 && Math.abs(off) > slack) this.orbit = wrapAngle(this.orbit + (off - Math.sign(off) * slack) * (snap ? 1 : 1 - Math.exp(-2.4 * dt)));
         this.watched = { ...w };
-        const cr = rightOf(cy), wide = Math.abs(dx * cr.x + dz * cr.z), deep = Math.abs(dx * cf.x + dz * cf.z);
+        const cr = rightOf(cy), wide = Math.abs(dx * cr.x + dz * cr.z) + (w.wide || 0), deep = Math.abs(dx * cf.x + dz * cf.z) + (w.wide || 0);
         const half = Math.tan((narrow ? 50 : 38) * Math.PI / 360);
         // How much of the screen's height is free (his health bar and the touch controls take some),
         // and how far below the middle that part is.

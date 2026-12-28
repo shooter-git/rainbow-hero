@@ -165,6 +165,7 @@ export class Mechanics {
       mesh = new THREE.Mesh(opts.gravity ? new THREE.SphereGeometry(0.28, 12, 10) : new THREE.OctahedronGeometry(0.28, 0), toon(color, { emissive: color, emissiveIntensity: 0.5 }));
       inked(mesh);
     }
+    if (opts.ball) mesh = pumpkin();
     mesh.scale.setScalar(opts.size || 1);
     mesh.position.set(x, y, z);
     this.group.add(mesh);
@@ -267,6 +268,22 @@ export class Mechanics {
     this.hostile = this.hostile.filter((s) => s.life > 0);
     this.boss?.update(dt, hero);
   }
+}
+
+// A bowling pumpkin: a ball with ribs, and a stem.
+let pumpkinShape;
+function pumpkin() {
+  if (!pumpkinShape) {
+    pumpkinShape = new THREE.SphereGeometry(0.28, 24, 10);
+    const p = pumpkinShape.attributes.position;
+    for (let i = 0; i < p.count; i++) { const k = 1 + 0.09 * Math.cos(Math.atan2(p.getZ(i), p.getX(i)) * 6); p.setXYZ(i, p.getX(i) * k, p.getY(i) * 0.85, p.getZ(i) * k); }
+    pumpkinShape.computeVertexNormals();
+  }
+  const m = inked(new THREE.Mesh(pumpkinShape, toon('#ff8a1c', { emissive: '#ff6a00', emissiveIntensity: 0.25 })));
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.14, 6), toon('#4b8f3a'));
+  stem.position.y = 0.28;
+  m.add(stem);
+  return m;
 }
 
 function floorAt(level, x, y, z) {

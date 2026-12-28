@@ -304,6 +304,7 @@ export function buildLevel(data) {
     sign.scale.set(3.2, 1.0, 1);
     sign.position.set(gx, y + 5.3, gz);
     group.add(sign);
+    sign.userData.arch = arch;
     signs.push(sign);
   }
 

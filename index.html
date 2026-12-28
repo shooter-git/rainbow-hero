@@ -38,6 +38,9 @@
         <div class="chip meter-chip" id="gearMeter" title="Gear fuel (J / Shift / gamepad B)"><span id="gearMeterIcon">🪂</span><i class="bar"><i id="gearMeterFill"></i></i></div>
         <div class="chip meter-chip" id="powerMeter" title="Power (E / gamepad Y)"><span id="powerMeterIcon">✨</span><i class="bar power"><i id="powerMeterFill"></i></i><b id="powerMeterText"></b></div>
       </div>
+      <div class="hud-row">
+        <div id="scoreChip" class="chip score-chip" aria-label="Points"><b id="scoreText">0</b><span id="multBadge" class="mult" hidden>×2</span><i class="combo-bar"><i id="comboFill"></i></i></div>
+      </div>
     </div>
     <div id="viewBadge" class="view-badge" aria-live="polite"><span id="viewIcon">↔</span><span id="viewName">Side Scroller</span></div>
     <div class="hud-right">
@@ -47,6 +50,8 @@
     </div>
   </div>
   <div id="bossBar" class="boss-bar" hidden><b id="bossName">Boss</b><div class="boss-track"><i id="bossFill"></i></div></div>
+  <div id="points" class="points" aria-hidden="true"></div>
+  <div id="comboPop" class="combo-pop" aria-hidden="true"><b></b><span></span></div>
   <div id="fpsMeter" class="fps-meter" hidden></div>
   <div id="toast" class="toast" role="status"></div>
   <div id="hint" class="hint" aria-live="polite"></div>
@@ -78,9 +83,10 @@
       <p class="tagline">A drawing came to life — in 3D!</p>
       <div id="levelList" class="level-list"></div>
       <div class="title-row">
-        <button id="loadoutBtn" class="ghost-btn" type="button">🎒 Gear, powers &amp; toys</button>
-        <button id="settingsBtn" class="ghost-btn" type="button">⚙ Settings</button>
-        <a class="ghost-btn" href="classic.html">Classic 2D worlds</a>
+        <button id="shopBtn" class="ghost-btn" type="button">🛍 <i class="long">Star shop</i> <span class="jar">★<b class="jar-count">0</b></span></button>
+        <button id="loadoutBtn" class="ghost-btn" type="button">🎒 Gear<i class="long">, powers &amp; toys</i></button>
+        <button id="settingsBtn" class="ghost-btn" type="button" aria-label="Settings">⚙ <i class="long">Settings</i></button>
+        <a class="ghost-btn" href="classic.html">Classic<i class="long"> 2D worlds</i></a>
         <button class="ghost-btn full-btn" type="button" hidden>⛶ Full screen</button>
         <button id="installBtn" class="ghost-btn" type="button" hidden>⬇ Install app</button>
       </div>
@@ -120,12 +126,17 @@
 
   <!-- Level complete -->
   <section id="completeScreen" class="screen overlay">
-    <div class="card small-card">
+    <div class="card small-card finish">
       <h2>Home sweet home!</h2>
       <div id="stars" class="stars"></div>
-      <p id="completeStats"></p>
+      <div id="tally" class="tally"></div>
+      <div class="total" aria-live="polite"><b id="totalScore">0</b><span id="newBest" class="new-best" hidden>NEW BEST!</span></div>
+      <p id="completeStats" class="keys"></p>
       <button id="nextBtn" class="big-btn" type="button">Play again</button>
-      <button id="menuBtn" class="ghost-btn" type="button">Menu</button>
+      <div class="title-row">
+        <button id="completeShopBtn" class="ghost-btn" type="button">🛍 Star shop <span class="jar">★<b class="jar-count">0</b></span></button>
+        <button id="menuBtn" class="ghost-btn" type="button">Menu</button>
+      </div>
     </div>
   </section>
 
@@ -169,6 +180,24 @@
     </div>
   </section>
 
+  <!-- Star shop -->
+  <section id="shopScreen" class="screen overlay">
+    <div class="card loadout">
+      <h2>Star shop</h2>
+      <p class="jar big">★<b class="jar-count">0</b> <span>in your jar</span></p>
+      <p id="shopTip" class="shop-tip" aria-live="polite"></p>
+      <section class="pick-section">
+        <div class="pick-head"><b>Trails</b><span>wear one behind you</span></div>
+        <div class="tile-grid shop-grid" id="trailGrid"></div>
+      </section>
+      <section class="pick-section">
+        <div class="pick-head"><b>Helpers</b><span>yours for keeps</span></div>
+        <div class="tile-grid shop-grid" id="perkGrid"></div>
+      </section>
+      <button id="shopDone" class="big-btn" type="button">Done</button>
+    </div>
+  </section>
+
   <!-- Settings -->
   <section id="settingsScreen" class="screen overlay">
     <div class="card small-card settings">
@@ -176,6 +205,7 @@
       <label>Music <input id="musicVol" type="range" min="0" max="100" step="5" /></label>
       <label>Sounds <input id="sfxVol" type="range" min="0" max="100" step="5" /></label>
       <label class="row"><input id="showTouch" type="checkbox" /> Always show touch buttons</label>
+      <label class="row"><input id="rumble" type="checkbox" /> Buzz the phone or gamepad on hits</label>
       <label class="row"><input id="unlockAll" type="checkbox" /> Open all worlds</label>
       <label class="row"><input id="showFps" type="checkbox" /> Show frame rate</label>
       <label class="row"><input id="cheatMode" type="checkbox" /> Cheat mode: every toy, gear and power, 5 hearts (doesn't save progress)</label>

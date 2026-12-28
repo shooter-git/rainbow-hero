@@ -82,10 +82,10 @@ export default {
     // The throne room.
     ground(182, 228, -16, 16, 0, 'path'),
     ...pen(182, -16, 228, 16, 1.2, 'stone', [['w', -3.5, 3.5], ['e', -3.2, 3.2]]),
-    block(195, 0, -10, 197.5, 2.5, -7.5, 'stone'),
-    block(195, 0, 7.5, 197.5, 2.5, 10, 'stone'),
-    block(214.5, 0, -10, 217, 2.5, -7.5, 'stone'),
-    block(214.5, 0, 7.5, 217, 2.5, 10, 'stone'),
+    block(195, 0, -10, 197.5, 1.5, -7.5, 'stone'),
+    block(195, 0, 7.5, 197.5, 1.5, 10, 'stone'),
+    block(214.5, 0, -10, 217, 1.5, -7.5, 'stone'),
+    block(214.5, 0, 7.5, 217, 1.5, 10, 'stone'),
 
     // Home, just past the King's gate.
     ground(228, 258),
@@ -119,7 +119,7 @@ export default {
     { id: 'arena', b: [227.4, 0, -3.2, 228.3, 3.2, 3.2] },
   ],
   targets: [[18.8, 1.4, -0.5, 'portcullis']],
-  boss: { type: 'king', x: 207, y: 0, z: 0, radius: 13, hp: 12, opens: 'arena' },
+  boss: { type: 'king', x: 207, y: 0, z: 0, radius: 13, opens: 'arena' },
 
   crayons: [
     [28, 4, 0],
@@ -188,7 +188,7 @@ export default {
     ['castleTower', 228, 0, -16, 1.6], ['castleTower', 182, 0, 16, 1.4],
     ['banner', 157, 0, 0, 1.3, 0], ['torch', 176.4, 10, 12.5, 1], ['crystals', 171, 10, 8, 0.8],
     ['torch', 184, 0, -4.6, 1], ['torch', 184, 0, 4.6, 1], ['banner', 226, 0, -5, 1.3, Math.PI], ['banner', 226, 0, 5, 1.3, Math.PI],
-    ['torch', 196.2, 2.5, -8.7, 1], ['torch', 196.2, 2.5, 8.7, 1], ['torch', 215.7, 2.5, -8.7, 1], ['torch', 215.7, 2.5, 8.7, 1],
+    ['torch', 196.2, 1.5, -8.7, 1], ['torch', 196.2, 1.5, 8.7, 1], ['torch', 215.7, 1.5, -8.7, 1], ['torch', 215.7, 1.5, 8.7, 1],
     ['banner', 236, 0, -2.3, 1.2, 0], ['torch', 252, 0, -2.3, 1], ['castleTower', 245, -5, -17, 2],
   ],
 

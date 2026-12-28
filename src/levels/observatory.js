@@ -80,7 +80,7 @@ export default {
 
   springs: [[36, 0, 0, 12], [171, 0, 0, 14]],
   gates: [{ id: 'arena', b: [225.4, 0, -3.2, 226.3, 3.2, 3.2] }],
-  boss: { x: 204, y: 0, z: 0, radius: 13, hp: 14, opens: 'arena', name: 'The Prism Keeper' },
+  boss: { x: 204, y: 0, z: 0, radius: 13, opens: 'arena', name: 'The Prism Keeper' },
 
   crayons: [
     [26.5, 4.2, 0],

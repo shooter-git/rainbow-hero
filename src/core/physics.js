@@ -95,6 +95,13 @@ export function groundBelow(b, solids, reach = 0.08) {
   return null;
 }
 
+// Is this gate (a box: { min, max }) between two spots, looking down from above?
+export function gateBetween(box, ax, az, bx, bz) {
+  const cx = (box.min[0] + box.max[0]) / 2, cz = (box.min[2] + box.max[2]) / 2;
+  if (Math.hypot(ax - cx, az - cz) > 20) return false;
+  return box.max[0] - box.min[0] < box.max[2] - box.min[2] ? (ax - cx) * (bx - cx) < 0 : (az - cz) * (bz - cz) < 0;
+}
+
 // Highest solid top under (x, z) at or below y — used for shadows and enemy edge sensing.
 export function floorHeight(x, z, y, solids) {
   let best = -Infinity;

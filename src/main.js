@@ -5,6 +5,7 @@ import { LEVELS, MUSIC } from './levels/index.js';
 import { fileUrl } from './files.js';
 import MENU_ISLAND from './levels/menu.js';
 import { WEAPONS, GEAR, POWERS, byId, unlockedGear, unlockedPowers, startingWeapons } from './game/catalog.js';
+import { SHOP, shopItem, shopAction, perksFor } from './game/shop.js';
 import { inSpaces, connectHost, hostTier, readSaved, writeSaved, hostReady, onHostCover, gamepads } from './host.js';
 import { foldingHud } from './hud-fold.js';
 import { setupApp, setupUpdates, playFull } from './app.js';
@@ -30,11 +31,14 @@ const SAVE_KEY = 'rainbowHero3d';
 
 async function loadSave() {
   try {
-    return Object.assign(defaults(), JSON.parse((await readSaved(SAVE_KEY)) || '{}'));
+    const old = JSON.parse((await readSaved(SAVE_KEY)) || '{}');
+    // (Anyone who played before there was a star shop starts with the stars they'd already found.)
+    if (old.jar === undefined) old.jar = Object.values(old.best || {}).reduce((n, b) => n + (b.sparkles || 0), 0);
+    return Object.assign(defaults(), old);
   } catch { return defaults(); }
 }
 function defaults() {
-  return { music: 80, sfx: 90, showTouch: false, unlockAll: false, cheat: false, best: {}, gear: 'trampoline', power: 'none', weapon: 'rainbow', weapons: [], cheatWeapon: 'rainbow' };
+  return { music: 80, sfx: 90, showTouch: false, unlockAll: false, cheat: false, best: {}, gear: 'trampoline', power: 'none', weapon: 'rainbow', weapons: [], cheatWeapon: 'rainbow', jar: 0, owned: [], trail: null, rumble: true };
 }
 const save = await loadSave();
 const writeSave = () => writeSaved(SAVE_KEY, JSON.stringify(save));
@@ -85,9 +89,13 @@ function loadoutFor(lv) {
     power: powers.includes(save.power) ? save.power : 'none',
     weapons,
     weapon: save.cheat ? save.cheatWeapon : weapons.includes(save.weapon) ? save.weapon : 'rainbow',
-    maxHealth: save.cheat ? 5 : 3,
+    maxHealth: save.cheat ? 5 : 3 + perksFor(save.owned).hearts,
+    perks: perksFor(owned()),
+    trail: owned().includes(save.trail) ? save.trail : null,
   };
 }
+// (Cheat mode lends out everything in the star shop.)
+const owned = () => (save.cheat ? SHOP.map((s) => s.id) : save.owned);
 
 // Which world unlocks each item (for the lock labels).
 function unlockWorld(kind, id) {
@@ -146,6 +154,70 @@ function renderLoadout() {
 $('#loadoutBtn').addEventListener('click', () => { audio.play('tap'); renderLoadout(); show('loadoutScreen'); });
 $('#loadoutDone').addEventListener('click', () => { audio.play('tap'); show('titleScreen'); });
 
+// ---- Star shop: spend the stars collected in the worlds ------------------------------------------
+let banked = 0; // how many of this world's stars are already in the jar
+function bankStars() {
+  const won = Math.max(0, (game?.hero?.sparkles || 0) - banked);
+  if (!won || save.cheat || !inLevel) return 0;
+  banked += won;
+  save.jar += won;
+  writeSave();
+  showJar();
+  return won;
+}
+function showJar() { document.querySelectorAll('.jar-count').forEach((el) => { el.textContent = save.jar.toLocaleString('en-US'); }); }
+let shopFrom = 'titleScreen';
+function openShop(from) {
+  shopFrom = from;
+  audio.play('tap');
+  $('#shopTip').textContent = save.cheat ? 'Cheat mode is on: try anything you like.' : 'Every star you collect goes in your jar.';
+  renderShop();
+  show('shopScreen');
+}
+function renderShop() {
+  showJar();
+  const have = { ...save, owned: owned() };
+  for (const [kind, el] of [['trail', $('#trailGrid')], ['perk', $('#perkGrid')]]) {
+    el.innerHTML = '';
+    for (const item of SHOP.filter((s) => s.kind === kind)) {
+      const act = shopAction(item, have), b = document.createElement('button');
+      b.type = 'button';
+      b.className = `tile${act === 'takeoff' ? ' on' : ''}${act === 'poor' || act === 'locked' ? ' poor' : ''}${act === 'have' ? ' have' : ''}`;
+      b.dataset.item = item.id;
+      const label = { buy: `★ ${item.cost}`, poor: `★ ${item.cost}`, locked: `★ ${item.cost}`, wear: 'Wear it', takeoff: 'Wearing', have: 'Yours!' }[act];
+      b.innerHTML = `<span>${item.icon}</span>${item.name}<small class="price">${label}</small>`;
+      b.title = item.tip;
+      b.addEventListener('click', () => shopTap(item, act));
+      el.append(b);
+    }
+  }
+}
+function shopTap(item, act) {
+  const tip = $('#shopTip');
+  if (act === 'buy') {
+    save.jar -= item.cost;
+    save.owned.push(item.id);
+    if (item.kind === 'trail') save.trail = item.id;
+    tip.textContent = `${item.icon} ${item.name} is yours! ${item.tip}.`;
+    audio.play('powerup');
+  } else if (act === 'wear') { save.trail = item.id; tip.textContent = `${item.icon} ${item.tip}.`; audio.play('crayon'); }
+  else if (act === 'takeoff') { save.trail = null; tip.textContent = 'Trail taken off.'; audio.play('tap'); }
+  else if (act === 'have') { tip.textContent = `${item.icon} ${item.tip}.`; audio.play('tap'); return; }
+  else {
+    tip.textContent = act === 'locked' ? `${item.tip}. Get the ${shopItem(item.needs).name} first!` : `${item.icon} ${item.tip}. ${item.cost - save.jar} more ★ to go!`;
+    audio.play('boop', { volume: 0.6 });
+    return;
+  }
+  writeSave();
+  renderShop();
+  const again = document.querySelector(`#shopScreen [data-item="${item.id}"]`);
+  again?.focus({ preventScroll: true });
+  if (act === 'buy') again?.classList.add('bought');
+}
+$('#shopBtn').addEventListener('click', () => openShop('titleScreen'));
+$('#completeShopBtn').addEventListener('click', () => openShop('completeScreen'));
+$('#shopDone').addEventListener('click', () => { audio.play('tap'); show(shopFrom); });
+
 // In-game toy picker.
 function openWeaponPicker() {
   if (!game?.hero) return;
@@ -171,6 +243,7 @@ $('#weaponDone').addEventListener('click', () => { hideScreens(); game.setPaused
 // ---- Title / level list -------------------------------------------------------------------------
 function renderLevels() {
   const list = $('#levelList');
+  showJar();
   list.innerHTML = '';
   // (The bonus world goes at the top: it's open from the start.)
   const order = [...LEVELS.keys()].sort((a, b) => !!LEVELS[b].bonus - !!LEVELS[a].bonus);
@@ -183,7 +256,7 @@ function renderLevels() {
     b.type = 'button';
     b.className = `level-card${open ? '' : ' locked'}${lv.bonus ? ' bonus' : ''}`;
     b.disabled = !open;
-    b.innerHTML = `<span class="icon">${open ? lv.icon || '🌈' : '🔒'}</span><span><h3></h3><p></p></span><span class="best">${best ? '★'.repeat(best.stars) + '☆'.repeat(3 - best.stars) : ''}</span>`;
+    b.innerHTML = `<span class="icon">${open ? lv.icon || '🌈' : '🔒'}</span><span><h3></h3><p></p></span><span class="best">${best ? '★'.repeat(best.stars) + '☆'.repeat(3 - best.stars) : ''}${best?.score ? `<small>${best.score.toLocaleString('en-US')}</small>` : ''}</span>`;
     b.querySelector('h3').textContent = lv.bonus ? lv.name : `${i + 1}. ${lv.name}`;
     if (lv.bonus) b.dataset.ribbon = lv.bonus;
     if (lv.art) { const img = new Image(); img.src = fileUrl(lv.art); img.alt = ''; img.draggable = false; b.querySelector('.icon').replaceChildren(img); }
@@ -197,6 +270,7 @@ async function ensureGame() {
   if (!game) {
     const { Game } = await import('./game/game.js');
     game ||= new Game({ canvas: $('#game'), input, audio, events });
+    game.arcade.rumbleOn = save.rumble !== false;
   }
   return game;
 }
@@ -238,7 +312,16 @@ async function goLiveTitle() {
 // Slow phones: never keep the menu waiting on the island for more than a few seconds.
 setTimeout(revealTitle, 4500);
 
+// (Every way of starting a world comes through here: its stars start again from nothing.)
+async function loadWorld() {
+  bankStars();
+  stopTally();
+  await game.load(currentLevel);
+  banked = 0;
+}
+
 async function startLevel(lv) {
+  bankStars();
   currentLevel = lv;
   show('loadingScreen');
   document.body.classList.remove('live-title');
@@ -246,7 +329,7 @@ async function startLevel(lv) {
   await new Promise((r) => setTimeout(r, 30));
   await ensureGame();
   game.setLoadout(loadoutFor(lv));
-  await game.load(lv);
+  await loadWorld();
   hideScreens();
   $('#hud').hidden = false;
   updateTouchVisibility();
@@ -268,6 +351,8 @@ async function startLevel(lv) {
 }
 
 function leaveLevel() {
+  bankStars();
+  stopTally();
   game?.stop();
   inLevel = false;
   $('#hud').hidden = true;
@@ -406,12 +491,15 @@ const events = {
   complete(stats) {
     const stars = 1 + (stats.crayons >= Math.ceil(stats.totalCrayons / 2) ? 1 : 0) + (stats.crayons === stats.totalCrayons ? 1 : 0);
     const prev = save.best[currentLevel.id];
-    if (!save.cheat && (!prev || stars > prev.stars || stats.sparkles > (prev.sparkles || 0))) {
-      save.best[currentLevel.id] = { stars: Math.max(stars, prev?.stars || 0), sparkles: Math.max(stats.sparkles, prev?.sparkles || 0) };
+    const newBest = !save.cheat && stats.total > (prev?.score || 0);
+    if (!save.cheat && (!prev || newBest || stars > prev.stars || stats.sparkles > (prev.sparkles || 0))) {
+      save.best[currentLevel.id] = { stars: Math.max(stars, prev?.stars || 0), sparkles: Math.max(stats.sparkles, prev?.sparkles || 0), score: Math.max(stats.total, prev?.score || 0) };
       writeSave();
     }
+    bankStars();
     $('#stars').innerHTML = [0, 1, 2].map((i) => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('');
-    $('#completeStats').textContent = `Crayons ${stats.crayons}/${stats.totalCrayons} · Stars ${stats.sparkles}${stats.sparkles > stats.totalSparkles ? ' (wow!)' : `/${stats.totalSparkles}`} · ${stats.seconds}s`;
+    $('#completeStats').textContent = `Crayons ${stats.crayons}/${stats.totalCrayons} · Stars ${stats.sparkles}${stats.sparkles > stats.totalSparkles ? ' (wow!)' : `/${stats.totalSparkles}`} · ${stats.seconds}s · Combo ${stats.combo}`;
+    startTally(stats, newBest && !!prev?.score);
     game.setPaused(true);
     const idx = LEVELS.indexOf(currentLevel);
     // (After the bonus world: the first world you haven't finished.)
@@ -421,6 +509,35 @@ const events = {
     show('completeScreen');
   },
   gameover() { show('gameOverScreen'); },
+  // Points, the combo and its clock (src/game/arcade.js).
+  score(s) {
+    $('#scoreText').textContent = s.score.toLocaleString('en-US');
+    const chip = $('#scoreChip'), badge = $('#multBadge');
+    chip.classList.toggle('combo', s.combo > 0);
+    chip.style.setProperty('--tint', s.color || '#2a2f36');
+    badge.hidden = s.x < 2;
+    badge.textContent = `×${s.x}`;
+    $('#comboFill').style.width = `${s.left * 100}%`;
+  },
+  // Points floating up from where they were won.
+  points(text, x, y, big, color) {
+    const box = $('#points');
+    if (box.childElementCount > 9) box.firstElementChild.remove();
+    const el = document.createElement('b');
+    el.textContent = text;
+    el.className = big ? 'big' : '';
+    el.style.cssText = `left:${(x * 100).toFixed(1)}%;top:${(y * 100).toFixed(1)}%;--tint:${color || '#ffffff'}`;
+    el.addEventListener('animationend', () => el.remove());
+    box.append(el);
+  },
+  comboUp(r) {
+    const el = $('#comboPop'), chip = $('#multBadge');
+    el.style.setProperty('--tint', r.color);
+    el.querySelector('b').textContent = `×${r.x}`;
+    el.querySelector('span').textContent = r.word;
+    for (const e of [el, chip]) { e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+    hudFold.wake();
+  },
   stats(s) {
     if (!save.showFps) return;
     const m = $('#fpsMeter');
@@ -478,8 +595,40 @@ const events = {
     if (!b) return;
     $('#bossName').textContent = b.name;
     $('#bossFill').style.width = `${(100 * b.hp) / b.max}%`;
+    bar.dataset.phase = b.phase || 0;
   },
 };
+
+// ---- The finish screen counts the points up, one line at a time ------------------------------------
+let tallyRun = 0;
+function stopTally() { tallyRun++; $('#points').replaceChildren(); $('#comboPop').classList.remove('on'); }
+async function startTally(stats, newBest) {
+  const run = ++tallyRun, box = $('#tally'), total = $('#totalScore'), best = $('#newBest');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  box.innerHTML = ''; best.hidden = true; total.textContent = '0';
+  const rows = stats.parts.map(([name, n]) => {
+    const row = document.createElement('div'); row.innerHTML = '<span></span><b></b>';
+    row.children[0].textContent = name; row.children[1].textContent = `+${fmt(n)}`;
+    box.append(row);
+    return { row, n };
+  });
+  let sum = 0;
+  if (!quick) await wait(450);
+  for (const [i, { row, n }] of rows.entries()) {
+    if (run !== tallyRun) return;
+    row.classList.add('in');
+    const from = sum; sum += n;
+    if (quick) continue;
+    audio.play('chime', { pitch: [0, 4, 7, 12, 16][i] || 0, volume: 0.6 });
+    for (let k = 1; k <= 14; k++) { if (run !== tallyRun) return; total.textContent = fmt(from + (n * k) / 14); await wait(24); }
+    await wait(90);
+  }
+  if (run !== tallyRun) return;
+  total.textContent = fmt(sum);
+  if (newBest) { best.hidden = false; audio.play('powerup'); }
+}
 
 // ---- Pause / menus ---------------------------------------------------------------------------------
 function pause() {
@@ -493,13 +642,14 @@ function resume() {
 }
 $('#pauseBtn').addEventListener('click', () => { audio.play('tap'); pause(); });
 $('#resumeBtn').addEventListener('click', () => { audio.play('tap'); resume(); });
-$('#restartBtn').addEventListener('click', async () => { audio.play('tap'); await game.load(currentLevel); hideScreens(); game.setPaused(false); });
+$('#restartBtn').addEventListener('click', async () => { audio.play('tap'); await loadWorld(); hideScreens(); game.setPaused(false); });
 $('#quitBtn').addEventListener('click', () => { audio.play('tap'); leaveLevel(); });
 $('#nextBtn').addEventListener('click', async (e) => {
   audio.play('tap');
   const n = e.currentTarget.dataset.next;
   if (n) { await startLevel(LEVELS[+n]); return; }
-  await game.load(currentLevel); hideScreens(); game.setPaused(false);
+  game.setLoadout(loadoutFor(currentLevel)); // (something new from the star shop?)
+  await loadWorld(); hideScreens(); game.setPaused(false);
 });
 $('#menuBtn').addEventListener('click', () => { audio.play('tap'); leaveLevel(); });
 $('#retryBtn').addEventListener('click', () => { audio.play('tap'); hideScreens(); game.retry(); });
@@ -517,6 +667,7 @@ function openSettings(from) {
   $('#musicVol').value = save.music;
   $('#sfxVol').value = save.sfx;
   $('#showTouch').checked = !!save.showTouch;
+  $('#rumble').checked = save.rumble !== false;
   $('#unlockAll').checked = !!save.unlockAll;
   $('#cheatMode').checked = !!save.cheat;
   $('#showFps').checked = !!save.showFps;
@@ -528,6 +679,7 @@ $('#settingsDone').addEventListener('click', () => { audio.play('tap'); show(scr
 $('#musicVol').addEventListener('input', (e) => { save.music = +e.target.value; audio.settings.music = save.music / 100; audio.applyVolumes(); writeSave(); });
 $('#sfxVol').addEventListener('input', (e) => { save.sfx = +e.target.value; audio.settings.sfx = save.sfx / 100; audio.applyVolumes(); audio.play('sparkle'); writeSave(); });
 $('#showTouch').addEventListener('change', (e) => { save.showTouch = e.target.checked; writeSave(); updateTouchVisibility(); });
+$('#rumble').addEventListener('change', (e) => { save.rumble = e.target.checked; writeSave(); if (game) { game.arcade.rumbleOn = save.rumble; game.arcade.rumble(60, 0.7); } });
 $('#unlockAll').addEventListener('change', (e) => { save.unlockAll = e.target.checked; writeSave(); renderLevels(); });
 $('#showFps').addEventListener('change', (e) => { save.showFps = e.target.checked; writeSave(); $('#fpsMeter').hidden = !save.showFps; });
 $('#cheatMode').addEventListener('change', (e) => {
@@ -572,6 +724,7 @@ function menuBack() {
   if (id === 'pauseScreen' || id === 'weaponScreen') resume();
   else if (id === 'loadoutScreen' || id === 'installScreen') show('titleScreen');
   else if (id === 'settingsScreen') $('#settingsDone').click();
+  else if (id === 'shopScreen') $('#shopDone').click();
 }
 addEventListener('keydown', (e) => {
   if (!document.querySelector('.screen.active')) return;

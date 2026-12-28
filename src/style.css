@@ -260,7 +260,7 @@ body.touch-on .hint { bottom: auto; top: calc(110px + var(--safe-t)); }
   -webkit-mask-image: radial-gradient(circle, transparent 22%, #000 48%); mask-image: radial-gradient(circle, transparent 22%, #000 48%); }
 .super-banner .burst { position: absolute; width: min(78vw, 640px); aspect-ratio: 1; opacity: 0; background: var(--tint, #ffe14d);
   clip-path: polygon(50% 0%, 58% 30%, 85% 12%, 70% 38%, 100% 40%, 72% 55%, 92% 80%, 62% 66%, 55% 100%, 45% 70%, 18% 90%, 32% 60%, 0% 55%, 28% 42%, 10% 15%, 40% 30%); }
-.super-banner b { position: relative; font-weight: 700; font-size: clamp(34px, 9vw, 92px); line-height: 1; color: #fff; letter-spacing: 2px; transform: rotate(-6deg);
+.super-banner b { position: relative; max-width: 94vw; text-align: center; text-wrap: balance; font-weight: 700; font-size: clamp(34px, 9vw, 92px); line-height: 1; color: #fff; letter-spacing: 2px; transform: rotate(-6deg);
   -webkit-text-stroke: 3px #2a2f36; paint-order: stroke fill; text-shadow: 5px 6px 0 #2a2f36, 0 0 28px rgba(255,255,255,.8); opacity: 0; }
 .super-banner.on .speed { animation: superSpeed 1.1s ease-out forwards; }
 .super-banner.on .burst { animation: superBurst 1.1s cubic-bezier(.2,1.6,.4,1) forwards; }
@@ -407,4 +407,73 @@ html.in-spaces .hud-fold { width: 44px; height: 44px; font-size: 22px; line-heig
 @media (orientation: portrait) and (max-width: 560px) {
   html.in-spaces .hud-right .round-btn { width: 44px; height: 44px; }
   html.in-spaces .hearts { max-width: calc(100vw - 230px - var(--safe-l) - var(--safe-r)); }
+}
+
+/* ---- Arcade: points, combos, the star shop -------------------------------------------------- */
+.score-chip { position: relative; overflow: hidden; gap: 8px; min-width: 92px; padding-bottom: 7px; font-variant-numeric: tabular-nums; }
+.mult { padding: 0 7px; border: 2px solid var(--ink); border-radius: 999px; background: var(--tint, #62d66b); color: #fff; font-size: .85em; line-height: 1.25; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); }
+.mult[hidden] { display: none; }
+.mult.on { animation: multPop .4s cubic-bezier(.2,1.8,.35,1); }
+.combo-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: transparent; }
+.combo-bar i { display: block; height: 100%; width: 0; background: var(--tint, #62d66b); }
+@keyframes multPop { 0% { transform: scale(1); } 35% { transform: scale(1.7) rotate(-10deg); } 100% { transform: scale(1); } }
+.points { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.points b { position: absolute; font-size: 22px; line-height: 1; color: #fff; white-space: nowrap; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; animation: pointsUp .85s ease-out forwards; }
+.points b { color: var(--tint, #fff); }
+.points b.big { font-size: 34px; -webkit-text-stroke-width: 7px; }
+@keyframes pointsUp { 0% { transform: translate(-50%, -20%) scale(.4); opacity: 0; } 18% { transform: translate(-50%, -60%) scale(1.25); opacity: 1; } 35% { transform: translate(-50%, -80%) scale(1); } 70% { opacity: 1; } 100% { transform: translate(-50%, -210%) scale(1); opacity: 0; } }
+.combo-pop { position: fixed; right: calc(5vw + var(--safe-r)); top: 30%; z-index: 6; pointer-events: none; display: grid; justify-items: center; visibility: hidden; color: var(--tint, #ffe14d); line-height: .95; transform: rotate(6deg); }
+.combo-pop b { font-size: clamp(44px, 8vw, 84px); -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; }
+.combo-pop span { font-size: clamp(20px, 3.4vw, 36px); color: #fff; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+.combo-pop.on { visibility: visible; animation: comboPop 1.1s cubic-bezier(.2,1.6,.35,1) forwards; }
+@keyframes comboPop { 0% { transform: scale(.2) rotate(-14deg); opacity: 0; } 22% { transform: scale(1.15) rotate(8deg); opacity: 1; } 40% { transform: scale(1) rotate(6deg); } 78% { transform: scale(1) rotate(6deg); opacity: 1; } 100% { transform: scale(.8) translateY(-24px) rotate(6deg); opacity: 0; visibility: hidden; } }
+.jar { color: #d08a00; white-space: nowrap; }
+.jar .jar-count { margin-left: 2px; color: var(--ink); }
+.jar.big { margin: 0; font-size: 26px; }
+.jar.big span { color: var(--ink); font-size: 15px; opacity: .75; }
+.shop-tip { min-height: 2.5em; margin: 0; font-size: 16px; display: grid; place-items: center; }
+.shop-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.shop-grid .tile { font-size: 13px; min-height: 92px; }
+.shop-grid .tile span { font-size: 30px; }
+.tile .price { padding: 1px 8px; border-radius: 999px; background: #ffe89a; font-size: 13px; opacity: 1; }
+.tile.poor { background: #eef0f4; } .tile.poor span { filter: grayscale(.7); opacity: .7; } .tile.poor .price { background: #dfe3ea; }
+.tile.have { background: #e2f8e4; } .tile.have .price { background: #a6e8ab; }
+.tile.bought { animation: multPop .5s cubic-bezier(.2,1.8,.35,1); }
+.tally { display: grid; gap: 3px; width: min(300px, 100%); margin: 0 auto; font-size: 17px; }
+.tally div { display: flex; justify-content: space-between; opacity: 0; transform: translateX(-14px); transition: opacity .2s, transform .25s cubic-bezier(.2,1.6,.35,1); font-variant-numeric: tabular-nums; }
+.tally div.in { opacity: 1; transform: none; }
+.total { position: relative; font-variant-numeric: tabular-nums; }
+.total > b { font-size: 44px; line-height: 1.05; }
+.new-best { display: inline-block; margin-left: 10px; padding: 2px 10px; border: 3px solid var(--ink); border-radius: 12px; background: #e3262a; color: #fff; font-size: 16px; vertical-align: 10px; animation: multPop .6s cubic-bezier(.2,1.8,.35,1); }
+.new-best[hidden] { display: none; }
+.level-card .best { display: grid; justify-items: end; }
+.level-card .best small { font-size: 13px; letter-spacing: 0; opacity: .75; }
+@media (max-width: 560px) { .points b { font-size: 18px; } .points b.big { font-size: 27px; } .combo-pop { top: 27%; } }
+@media (orientation: landscape) and (max-height: 500px) { .points b { font-size: 18px; } .points b.big { font-size: 26px; } .total > b { font-size: 34px; } .tally { font-size: 15px; gap: 0; } }
+@media (prefers-reduced-motion: reduce) { .points b, .combo-pop.on { animation-timing-function: linear; animation-name: calmFade; } .mult.on, .tile.bought, .new-best { animation: none; } }
+@keyframes calmFade { 0%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+/* A boss's three rounds: notches on the bar, and it shakes when he loses his temper. */
+.boss-track { position: relative; }
+.boss-track::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(33% - 2px), var(--ink) 0 calc(33% + 1px), transparent 0 calc(66% - 2px), var(--ink) 0 calc(66% + 1px), transparent 0); }
+.boss-bar[data-phase="1"] .boss-track, .boss-bar[data-phase="2"] .boss-track { animation: bossShake .5s; }
+.boss-bar[data-phase="2"] .boss-track { animation-name: bossShake2; }
+@keyframes bossShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@keyframes bossShake2 { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+
+/* Small screens: short labels under the list of worlds, so the list keeps the room. */
+.title-row .long { font-style: normal; }
+@media (max-width: 560px), (max-height: 620px) {
+  #titleScreen .title-row { flex-wrap: wrap; gap: 7px; }
+  #titleScreen .title-row .ghost-btn { font-size: 15px; padding: 8px 11px; }
+  #titleScreen .title-row .long { display: none; }
+}
+#shopDone { position: sticky; bottom: 0; }
+/* On a phone held sideways the finish screen is two columns: how it went, and what next. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .finish { max-width: 640px; grid-template-columns: 1fr 1fr; gap: 6px 22px; align-items: center; padding: 16px 20px; }
+  .finish h2 { grid-area: 1 / 1; font-size: 26px; } .finish .stars { grid-area: 2 / 1; font-size: 40px; }
+  .finish .total { grid-area: 3 / 1; } .finish .keys { grid-area: 4 / 1; margin: 0; }
+  .finish .tally { grid-area: 1 / 2 / 3 / 3; } .finish .big-btn { grid-area: 3 / 2; font-size: 20px; padding: 10px; } .finish .title-row { grid-area: 4 / 2; }
+  .new-best { font-size: 13px; vertical-align: 8px; }
 }
