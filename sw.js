@@ -2,7 +2,7 @@
 // opens quickly on a phone and works with no internet. CACHE is named after the contents of the
 // files (tools/update_sw.py): publish a change and browsers fetch the new version in the
 // background, and the game moves to it on the title screen (src/app.js).
-const CACHE = 'rainbow-hero-3d-f9ad26a674';
+const CACHE = 'rainbow-hero-3d-1f7ec9d952';
 const CORE = [
   './',
   './index.html',

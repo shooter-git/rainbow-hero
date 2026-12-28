@@ -817,7 +817,16 @@ export class Game {
       this.particles.burst(cp.x, cp.y + 2.5, cp.z, 20, ['#ffe14d', '#ff6fae', '#4aa8ff']);
       this.events.toast?.('Checkpoint!');
     }
-    if (level.exit && !this.finished && dist3(h.x, h.y, h.z, level.exit.x, level.exit.y, level.exit.z) < level.exit.r + 0.4) this.finish();
+    if (level.exit && !this.finished && this.atDoor(h, level.exit)) this.finish();
+  }
+
+  // Home? In a chase he can't stop or turn round, so running (or bouncing) past beside the door
+  // counts too: otherwise he'd run right by the house and off the end of the world.
+  atDoor(h, e) {
+    if (dist3(h.x, h.y, h.z, e.x, e.y, e.z) < e.r + 0.4) return true;
+    if (VIEWS[h.zone?.view]?.control !== 'runner') return false;
+    const f = forwardOf(h.zone.yaw), dx = h.x - e.x, dz = h.z - e.z, up = h.y - e.y;
+    return Math.abs(dx * f.x + dz * f.z) < e.r && Math.abs(dx * f.z - dz * f.x) < 5 && up > -1 && up < 7;
   }
 
   checkZone() {
@@ -895,6 +904,9 @@ export class Game {
     if (z) {
       h.heading = z.yaw;
       h.yaw = z.yaw;
+      // Cut straight to the flag. (Gliding back up from the pit he fell into would take the camera
+      // through the inside of the ground, and the whole screen would go dark.)
+      this.rig.snap();
       this.rig.setView(z.view, z.yaw);
       this.events.view?.(VIEWS[z.view], true);
     }

@@ -54,6 +54,13 @@ export default {
     block(98, T - 5, -4, 104, T, 4, 'grass'),
     ramp(104, 124, -4, 4, T, 2, 'path'),
     ground(124, 152, -4, 4, 2, 'grass'),
+    // Its rails, all the way down, with invisible walls above them so a hop can't tip you out.
+    ...[-4, 3.7].flatMap((z) => [
+      block(98.4, T, z, 104, T + 0.7, z + 0.3, 'rail'),
+      ramp(104, 124, z, z + 0.3, T + 0.7, 2.7, 'rail'),
+      block(124, 2, z, 152, 2.7, z + 0.3, 'rail'),
+      { b: [98.4, 2, z, 152, 18, z + 0.3], invisible: true },
+    ]),
   ],
 
 
