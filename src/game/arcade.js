@@ -28,7 +28,7 @@ export class Arcade {
   constructor(game) { this.game = game; this.rumbleOn = true; this.reset(); }
 
   reset() {
-    Object.assign(this, { score: 0, combo: 0, clock: 0, best: 0, time: 0, noHit: true, chain: 0, starRun: 0, starT: 0, stomps: 0, stopT: 0, sent: '' });
+    Object.assign(this, { score: 0, combo: 0, clock: 0, best: 0, time: 0, noHit: true, chain: 0, starRun: 0, starT: 0, stomps: 0, stopT: 0, sent: '', second: -1 });
   }
 
   get rung() { return rungFor(this.combo); }
@@ -151,6 +151,8 @@ export class Arcade {
     const g = this.game, h = g.hero;
     if (g.quiet || !h || g.finished) return;
     this.time += dt;
+    const second = Math.max(0, Math.floor(this.time));
+    if (second !== this.second) { this.second = second; g.events.second?.(second); }
     this.stopT = Math.max(0, this.stopT - dt);
     this.starT = Math.max(0, this.starT - dt);
     if (h.onGround) this.stomps = 0;
@@ -169,6 +171,6 @@ export class Arcade {
     const parts = [['Points', this.score], ['Time bonus', timeBonus(this.time)], ['Hearts left', Math.max(0, stats.health) * BONUS.heart]];
     if (stats.crayons === stats.totalCrayons) parts.push(['All the crayons!', BONUS.crayons]);
     if (this.noHit && !stats.deaths) parts.push(['Not one bump!', BONUS.noHit]);
-    return { parts, total: parts.reduce((a, [, n]) => a + n, 0), combo: this.best, seconds: Math.round(this.time) };
+    return { parts, total: parts.reduce((a, [, n]) => a + n, 0), combo: this.best, seconds: Math.max(0, Math.floor(this.time)), noHit: this.noHit && !stats.deaths };
   }
 }

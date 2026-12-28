@@ -40,6 +40,7 @@
       </div>
       <div class="hud-row">
         <div id="scoreChip" class="chip score-chip" aria-label="Points"><b id="scoreText">0</b><span id="multBadge" class="mult" hidden>×2</span><i class="combo-bar"><i id="comboFill"></i></i></div>
+        <div id="clockChip" class="chip clock-chip" aria-label="Time, and the medal still to win" hidden><b id="clockText">0:00</b><span id="clockMedal"></span></div>
       </div>
     </div>
     <div id="viewBadge" class="view-badge" aria-live="polite"><span id="viewIcon">↔</span><span id="viewName">Side Scroller</span></div>
@@ -93,6 +94,17 @@
     </div>
   </section>
 
+  <!-- World map -->
+  <section id="mapScreen" class="screen">
+    <header class="map-head">
+      <button id="mapBack" class="ghost-btn" type="button">◀ Back</button>
+      <h2>World map</h2>
+      <p id="mapSummary"></p>
+    </header>
+    <div id="mapLands" class="lands"></div>
+    <div id="mapCard" class="map-card" aria-live="polite"></div>
+  </section>
+
   <!-- Loading -->
   <section id="loadingScreen" class="screen">
     <div class="card small-card"><img class="spin-hero" src="assets/hero-head.png" alt="" /><p>Coloring the world…</p></div>
@@ -128,15 +140,21 @@
   <section id="completeScreen" class="screen overlay">
     <div class="card small-card finish">
       <h2>Home sweet home!</h2>
-      <div id="stars" class="stars"></div>
+      <div class="winnings">
+        <div id="stars" class="stars" role="img"></div>
+        <div id="medal" class="medal-won"></div>
+      </div>
+      <p id="timeLine" class="time-line"></p>
       <div id="tally" class="tally"></div>
       <div class="total" aria-live="polite"><b id="totalScore">0</b><span id="newBest" class="new-best" hidden>NEW BEST!</span></div>
-      <p id="completeStats" class="keys"></p>
+      <p id="opened" class="opened" hidden></p>
       <button id="nextBtn" class="big-btn" type="button">Play again</button>
       <div class="title-row">
-        <button id="completeShopBtn" class="ghost-btn" type="button">🛍 Star shop <span class="jar">★<b class="jar-count">0</b></span></button>
-        <button id="menuBtn" class="ghost-btn" type="button">Menu</button>
+        <button id="againBtn" class="ghost-btn" type="button">↻ Again</button>
+        <button id="menuBtn" class="ghost-btn" type="button">🗺 Map</button>
+        <button id="completeShopBtn" class="ghost-btn" type="button" aria-label="Star shop">🛍 <span class="jar">★<b class="jar-count">0</b></span></button>
       </div>
+      <div id="confetti" class="confetti" aria-hidden="true"></div>
     </div>
   </section>
 

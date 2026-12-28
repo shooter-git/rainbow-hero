@@ -1,4 +1,4 @@
-// All the worlds, in order: one list, each opening when the one before is finished.
+// All the worlds, in the classic order. (Which ones are open is up to the map: src/game/worldmap.js.)
 import backyard from './backyard.js';
 import canyon from './canyon.js';
 import moon from './moon.js';
@@ -25,8 +25,9 @@ carnival.icon = '🎡';
 import { TOUR } from './tour/index.js';
 import bucees from './bucees.js';
 import gingerbread from './gingerbread.js';
+import { withOpening } from './openings.js';
 
-export const LEVELS = [backyard, canyon, moon, storm, city, castle, lagoon, volcano, candy, attic, jungle, cosmic, shoebox, glasshouse, popsicle, parade, clockwork, crystal, observatory, carnival, ...TOUR, bucees, gingerbread];
+export const LEVELS = [backyard, canyon, moon, storm, city, castle, lagoon, volcano, candy, attic, jungle, cosmic, shoebox, glasshouse, popsicle, parade, clockwork, crystal, observatory, carnival, ...TOUR, bucees, gingerbread].map(withOpening);
 
 export const MUSIC = {
   menu: 'assets/audio/menu-bed.ogg',

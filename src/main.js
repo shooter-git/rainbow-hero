@@ -5,6 +5,9 @@ import { LEVELS, MUSIC } from './levels/index.js';
 import { fileUrl } from './files.js';
 import MENU_ISLAND from './levels/menu.js';
 import { WEAPONS, GEAR, POWERS, byId, unlockedGear, unlockedPowers, startingWeapons } from './game/catalog.js';
+import { isOpen, newlyOpen, nextWorld, openedBefore, finishedCount } from './game/worldmap.js';
+import { MEDALS, medalFor, medalOf, medalPay, medalSvg, nudge, record, clock } from './game/medals.js';
+import { createMap } from './map.js';
 import { SHOP, shopItem, shopAction, perksFor } from './game/shop.js';
 import { inSpaces, connectHost, hostTier, readSaved, writeSaved, hostReady, onHostCover, gamepads } from './host.js';
 import { foldingHud } from './hud-fold.js';
@@ -34,11 +37,13 @@ async function loadSave() {
     const old = JSON.parse((await readSaved(SAVE_KEY)) || '{}');
     // (Anyone who played before there was a star shop starts with the stars they'd already found.)
     if (old.jar === undefined) old.jar = Object.values(old.best || {}).reduce((n, b) => n + (b.sparkles || 0), 0);
+    // (Worlds used to open strictly one after another: whatever was open then stays open.)
+    if (old.opened === undefined) old.opened = openedBefore(LEVELS, old.best || {});
     return Object.assign(defaults(), old);
   } catch { return defaults(); }
 }
 function defaults() {
-  return { music: 80, sfx: 90, showTouch: false, unlockAll: false, cheat: false, best: {}, gear: 'trampoline', power: 'none', weapon: 'rainbow', weapons: [], cheatWeapon: 'rainbow', jar: 0, owned: [], trail: null, rumble: true };
+  return { music: 80, sfx: 90, showTouch: false, unlockAll: false, cheat: false, best: {}, gear: 'trampoline', power: 'none', weapon: 'rainbow', weapons: [], cheatWeapon: 'rainbow', jar: 0, owned: [], trail: null, rumble: true, opened: [], last: null };
 }
 const save = await loadSave();
 const writeSave = () => writeSaved(SAVE_KEY, JSON.stringify(save));
@@ -71,9 +76,9 @@ addEventListener('pointerdown', unlock, { capture: true });
 addEventListener('keydown', unlock, { capture: true });
 
 // ---- Loadout: gear, power and toys ---------------------------------------------------------------
-const WORLDS = LEVELS; // (one list of worlds, opening one after another)
-// Worlds cleared in order from the start (the classic game's "progress").
-function progress() { let n = 0; while (n < WORLDS.length && save.best[WORLDS[n].id]) n++; return n; }
+const WORLDS = LEVELS;
+// How many worlds are finished, whichever they are: that's what unlocks gear, powers and toys.
+const progress = () => finishedCount(save, WORLDS);
 const gearChoices = () => unlockedGear(progress(), save.cheat);
 const powerChoices = () => unlockedPowers(progress(), save.cheat);
 function weaponChoices(levelIndex = progress()) {
@@ -97,7 +102,7 @@ function loadoutFor(lv) {
 // (Cheat mode lends out everything in the star shop.)
 const owned = () => (save.cheat ? SHOP.map((s) => s.id) : save.owned);
 
-// Which world unlocks each item (for the lock labels).
+// How many worlds it takes to unlock each item (for the lock labels).
 function unlockWorld(kind, id) {
   for (let p = 0; p <= WORLDS.length; p++) {
     const list = kind === 'gear' ? unlockedGear(p) : unlockedPowers(p);
@@ -105,9 +110,10 @@ function unlockWorld(kind, id) {
   }
   return WORLDS.length;
 }
+const afterWorlds = (n) => (n === 0 ? 'Start' : `Finish ${n} world${n === 1 ? '' : 's'}`);
 function toyWhere(id) {
   for (let i = 0; i < WORLDS.length; i++) {
-    if (startingWeapons(i).includes(id)) return i === 0 ? 'Start' : `Reach ${WORLDS[i].name}`;
+    if (startingWeapons(i).includes(id)) return afterWorlds(i);
     if ((WORLDS[i].pickups || []).some((p) => p[0] === 'weapon' && p[1] === id)) return `Find in ${WORLDS[i].name}`;
   }
   return 'Cheat mode';
@@ -137,9 +143,8 @@ function renderLoadout() {
       el.append(b);
     }
   };
-  const worldLabel = (p) => (p === 0 ? 'Start' : `Finish ${WORLDS[p - 1].name}`);
-  grid($('#gearGrid'), GEAR, gears, cur.gear, 'gear', (g) => worldLabel(unlockWorld('gear', g.id)));
-  grid($('#powerGrid'), POWERS, powers, cur.power, 'power', (p) => worldLabel(unlockWorld('power', p.id)));
+  grid($('#gearGrid'), GEAR, gears, cur.gear, 'gear', (g) => afterWorlds(unlockWorld('gear', g.id)));
+  grid($('#powerGrid'), POWERS, powers, cur.power, 'power', (p) => afterWorlds(unlockWorld('power', p.id)));
   grid($('#toyGrid'), WEAPONS, toys, selToy, 'toy', (w) => toyWhere(w.id));
   const g = byId(GEAR, cur.gear), p = byId(POWERS, cur.power), w = byId(WEAPONS, selToy);
   $('#gearPicked').textContent = `${g.icon} ${g.name} — ${g.tip}`;
@@ -240,31 +245,48 @@ function openWeaponPicker() {
 $('#weaponChip').addEventListener('click', () => { audio.play('tap'); openWeaponPicker(); });
 $('#weaponDone').addEventListener('click', () => { hideScreens(); game.setPaused(false); });
 
-// ---- Title / level list -------------------------------------------------------------------------
+// ---- Title: carry on, the boss, and the map ------------------------------------------------------
 function renderLevels() {
-  const list = $('#levelList');
   showJar();
-  list.innerHTML = '';
-  // (The bonus world goes at the top: it's open from the start.)
-  const order = [...LEVELS.keys()].sort((a, b) => !!LEVELS[b].bonus - !!LEVELS[a].bonus);
-  for (const i of order) {
-    const lv = LEVELS[i], best = save.best[lv.id];
-    // One list of worlds, each opening when the one before is finished (and any world you've
-    // already finished stays open).
-    const open = save.unlockAll || save.cheat || i === 0 || !!lv.bonus || !!best || !!save.best[LEVELS[i - 1].id];
+  const list = $('#levelList'), next = nextWorld(LEVELS, save), sum = map.summary(save);
+  const row = (cls, { icon, art, title, text, side = '', ribbon }, go) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = `level-card${open ? '' : ' locked'}${lv.bonus ? ' bonus' : ''}`;
-    b.disabled = !open;
-    b.innerHTML = `<span class="icon">${open ? lv.icon || '🌈' : '🔒'}</span><span><h3></h3><p></p></span><span class="best">${best ? '★'.repeat(best.stars) + '☆'.repeat(3 - best.stars) : ''}${best?.score ? `<small>${best.score.toLocaleString('en-US')}</small>` : ''}</span>`;
-    b.querySelector('h3').textContent = lv.bonus ? lv.name : `${i + 1}. ${lv.name}`;
-    if (lv.bonus) b.dataset.ribbon = lv.bonus;
-    if (lv.art) { const img = new Image(); img.src = fileUrl(lv.art); img.alt = ''; img.draggable = false; b.querySelector('.icon').replaceChildren(img); }
-    b.querySelector('p').textContent = open ? lv.intro : 'Finish the world before to open this one.';
-    b.addEventListener('click', () => { playFull(); audio.play('tap'); startLevel(lv); });
-    list.append(b);
-  }
+    b.className = `level-card ${cls}`;
+    b.innerHTML = `<span class="icon"></span><span><h3></h3><p></p></span><span class="best">${side}</span>`;
+    b.querySelector('.icon').textContent = icon;
+    if (art) { const img = new Image(); img.src = fileUrl(art); img.alt = ''; img.draggable = false; b.querySelector('.icon').replaceChildren(img); }
+    b.querySelector('h3').textContent = title;
+    b.querySelector('p').textContent = text;
+    if (ribbon) b.dataset.ribbon = ribbon;
+    b.addEventListener('click', go);
+    return b;
+  };
+  const world = (lv, cls, title, ribbon) => row(cls, { icon: lv.icon || '🌈', art: lv.art, title, text: lv.intro, side: save.best[lv.id] ? medalSvg(medalOf(save.best[lv.id])) : '', ribbon }, () => { playFull(); audio.play('tap'); startLevel(lv); });
+  const cards = [];
+  // The big one: the next world to do. (All done? Then the one with the most to win.)
+  const lv = next || [...LEVELS].sort((a, b) => medalOf(save.best[a.id]) - medalOf(save.best[b.id]))[0];
+  cards.push(world(lv, 'go', `${sum.finished ? 'Play' : 'Start'}: ${lv.name}`));
+  for (const b of LEVELS) if (b.bonus && b !== lv) cards.push(world(b, 'bonus', b.name, save.best[b.id] ? 'BOSS' : b.bonus));
+  const open = LEVELS.filter((l) => !save.best[l.id] && isOpen(l, save)).length;
+  cards.push(row('to-map', { icon: '🗺️', title: 'World map', text: `${sum.finished} of ${sum.total} worlds finished${open ? `, ${open} more open` : ''}`, side: '<span class="go-on">▶</span>' }, () => { audio.play('tap'); openMap(); }));
+  list.replaceChildren(...cards);
 }
+
+// ---- World map -----------------------------------------------------------------------------------
+const map = createMap({
+  el: $('#mapLands'), card: $('#mapCard'), levels: LEVELS,
+  onTap: () => audio.play('tap', { volume: 0.6 }),
+  onPlay: (lv) => { playFull(); audio.play('tap'); startLevel(lv); },
+});
+function openMap(at) {
+  const sum = map.summary(save);
+  map.render(save, nextWorld(LEVELS, save), at);
+  $('#mapSummary').innerHTML = `<span>🏁 ${sum.finished}/${sum.total}</span>${sum.won.map((n, i) => (n ? `<span>${medalSvg(i)}${n}</span>` : '')).join('')}`;
+  show('mapScreen');
+  map.reveal(input.lastDevice !== 'touch');
+}
+$('#mapBack').addEventListener('click', () => { audio.play('tap'); show('titleScreen'); });
 
 async function ensureGame() {
   if (!game) {
@@ -316,6 +338,8 @@ setTimeout(revealTitle, 4500);
 async function loadWorld() {
   bankStars();
   stopTally();
+  // On a world he's finished before, a clock shows the medal still to be won.
+  $('#clockChip').hidden = !save.best[currentLevel.id];
   await game.load(currentLevel);
   banked = 0;
 }
@@ -323,6 +347,7 @@ async function loadWorld() {
 async function startLevel(lv) {
   bankStars();
   currentLevel = lv;
+  if (!save.cheat) { save.last = lv.id; writeSave(); }
   show('loadingScreen');
   document.body.classList.remove('live-title');
   inLevel = true;
@@ -350,7 +375,7 @@ async function startLevel(lv) {
   thumbsReady.then((m) => m.warm([...game.hero.weapons.map((w) => `weapon_${w}`), gearModel(game.gear.def.id)].filter(Boolean)));
 }
 
-function leaveLevel() {
+function leaveLevel(to = 'titleScreen') {
   bankStars();
   stopTally();
   game?.stop();
@@ -361,7 +386,7 @@ function leaveLevel() {
   $('#bossBar').hidden = true;
   document.body.className = '';
   renderLevels();
-  show('titleScreen');
+  if (to === 'mapScreen') openMap(nextWorld(LEVELS, save, currentLevel.id) || currentLevel); else show('titleScreen');
   audio.stopSong(); audio.ambience(null); audio.setMuffle(0);
   $('#waterFx').classList.remove('on');
   audio.playMusic(music('menu'));
@@ -489,24 +514,35 @@ const events = {
   },
   pause: () => pause(),
   complete(stats) {
-    const stars = 1 + (stats.crayons >= Math.ceil(stats.totalCrayons / 2) ? 1 : 0) + (stats.crayons === stats.totalCrayons ? 1 : 0);
-    const prev = save.best[currentLevel.id];
-    const newBest = !save.cheat && stats.total > (prev?.score || 0);
-    if (!save.cheat && (!prev || newBest || stars > prev.stars || stats.sparkles > (prev.sparkles || 0))) {
-      save.best[currentLevel.id] = { stars: Math.max(stars, prev?.stars || 0), sparkles: Math.max(stats.sparkles, prev?.sparkles || 0), score: Math.max(stats.total, prev?.score || 0) };
-      writeSave();
-    }
+    const id = currentLevel.id, prev = save.best[id], earned = !save.cheat;
+    const run = { ...stats, stars: 1 + (stats.crayons >= Math.ceil(stats.totalCrayons / 2) ? 1 : 0) + (stats.crayons === stats.totalCrayons ? 1 : 0), medal: medalFor(id, stats.seconds) };
+    const before = { ...save, best: { ...save.best } };
+    // (Cheat mode shows the medal too, but nothing is kept.)
+    run.pays = earned ? medalPay(medalOf(prev), run.medal) : 0;
+    run.newMedal = earned && run.medal > medalOf(prev);
+    run.newTime = earned && !!prev?.time && stats.seconds < prev.time;
+    run.newBest = earned && !!prev?.score && stats.total > prev.score;
+    if (earned) { save.best[id] = record(prev, run); save.jar += run.pays; writeSave(); }
     bankStars();
-    $('#stars').innerHTML = [0, 1, 2].map((i) => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('');
-    $('#completeStats').textContent = `Crayons ${stats.crayons}/${stats.totalCrayons} · Stars ${stats.sparkles}${stats.sparkles > stats.totalSparkles ? ' (wow!)' : `/${stats.totalSparkles}`} · ${stats.seconds}s · Combo ${stats.combo}`;
-    startTally(stats, newBest && !!prev?.score);
+    const opened = newlyOpen(LEVELS, before, save), next = nextWorld(LEVELS, save, id);
+    startTally(run, prev, opened);
     game.setPaused(true);
-    const idx = LEVELS.indexOf(currentLevel);
-    // (After the bonus world: the first world you haven't finished.)
-    const nextIdx = currentLevel.bonus ? progress() : idx + 1, next = nextIdx === idx ? null : LEVELS[nextIdx];
     $('#nextBtn').textContent = next ? `Next: ${next.name}` : 'Play again';
-    $('#nextBtn').dataset.next = next ? String(nextIdx) : '';
+    $('#nextBtn').dataset.next = next ? String(LEVELS.indexOf(next)) : '';
+    $('#againBtn').hidden = !next;
     show('completeScreen');
+  },
+  // The clock (only on worlds he's finished before): the time, and the best medal it can still win.
+  second(s) {
+    const chip = $('#clockChip');
+    if (chip.hidden) return;
+    $('#clockText').textContent = clock(s);
+    const m = String(medalFor(currentLevel.id, s));
+    if (chip.dataset.medal === m) return;
+    const slipped = chip.dataset.medal && +m < +chip.dataset.medal && s > 0;
+    chip.dataset.medal = m;
+    $('#clockMedal').innerHTML = medalSvg(+m);
+    if (slipped) { chip.classList.remove('slip'); void chip.offsetWidth; chip.classList.add('slip'); hudFold.wake(); }
   },
   gameover() { show('gameOverScreen'); },
   // Points, the combo and its clock (src/game/arcade.js).
@@ -599,35 +635,80 @@ const events = {
   },
 };
 
-// ---- The finish screen counts the points up, one line at a time ------------------------------------
+// ---- The finish screen: stars stamped on, a medal dropping in, and the points counting up -------------
 let tallyRun = 0;
-function stopTally() { tallyRun++; $('#points').replaceChildren(); $('#comboPop').classList.remove('on'); }
-async function startTally(stats, newBest) {
-  const run = ++tallyRun, box = $('#tally'), total = $('#totalScore'), best = $('#newBest');
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function stopTally() { tallyRun++; $('#points').replaceChildren(); $('#comboPop').classList.remove('on'); $('#confetti').replaceChildren(); }
+async function startTally(run, prev, opened) {
+  stopTally();
+  const turn = tallyRun, box = $('#tally'), total = $('#totalScore'), best = $('#newBest'), id = currentLevel.id;
   const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms) => (quick ? null : new Promise((r) => setTimeout(r, ms)));
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const sound = (name, opts) => { if (!quick) audio.play(name, opts); };
+
+  // Everything has its place from the start, so nothing jumps about as it fills in.
   box.innerHTML = ''; best.hidden = true; total.textContent = '0';
-  const rows = stats.parts.map(([name, n]) => {
+  const stars = $('#stars');
+  stars.innerHTML = '<span>★</span>'.repeat(3);
+  stars.setAttribute('aria-label', `${run.stars} of 3 stars: ${run.crayons} of ${run.totalCrayons} crayons`);
+  const medal = $('#medal');
+  medal.className = 'medal-won';
+  medal.innerHTML = `${medalSvg(run.medal)}<b></b>`;
+  medal.querySelector('b').textContent = run.newMedal ? `${MEDALS[run.medal].name}! +${run.pays}★` : MEDALS[run.medal].name;
+  const line = $('#timeLine');
+  line.className = 'time-line';
+  line.innerHTML = `<b>⏱ ${clock(run.seconds)}</b> <span></span>`;
+  line.querySelector('span').textContent = run.newTime ? `Your best time! It was ${clock(prev.time)}.` : nudge(id, run.seconds);
+  const news = $('#opened');
+  news.hidden = !opened.length;
+  news.className = 'opened';
+  news.textContent = opened.length ? `New on the map: ${opened.map((l) => `${l.icon || ''} ${l.name}`).join(' and ')}` : '';
+  const rows = run.parts.map(([name, n]) => {
     const row = document.createElement('div'); row.innerHTML = '<span></span><b></b>';
     row.children[0].textContent = name; row.children[1].textContent = `+${fmt(n)}`;
     box.append(row);
     return { row, n };
   });
+  const over = () => turn !== tallyRun;
+
+  await wait(350);
+  for (let i = 0; i < run.stars; i++) {
+    if (over()) return;
+    stars.children[i].className = 'on';
+    sound('chime', { pitch: [0, 4, 7][i], volume: 0.7 });
+    await wait(260);
+  }
+  await wait(120);
+  if (over()) return;
+  medal.classList.add('in'); line.classList.add('in');
+  sound(run.newMedal ? 'powerup' : 'crayon');
+  if (run.newMedal && !quick) confetti(run.medal);
+  await wait(420);
   let sum = 0;
-  if (!quick) await wait(450);
   for (const [i, { row, n }] of rows.entries()) {
-    if (run !== tallyRun) return;
+    if (over()) return;
     row.classList.add('in');
     const from = sum; sum += n;
     if (quick) continue;
     audio.play('chime', { pitch: [0, 4, 7, 12, 16][i] || 0, volume: 0.6 });
-    for (let k = 1; k <= 14; k++) { if (run !== tallyRun) return; total.textContent = fmt(from + (n * k) / 14); await wait(24); }
-    await wait(90);
+    for (let k = 1; k <= 12; k++) { if (over()) return; total.textContent = fmt(from + (n * k) / 12); await wait(22); }
+    await wait(70);
   }
-  if (run !== tallyRun) return;
+  if (over()) return;
   total.textContent = fmt(sum);
-  if (newBest) { best.hidden = false; audio.play('powerup'); }
+  if (run.newBest) { best.hidden = false; sound('powerup'); }
+  news.classList.add('in');
+}
+// Paper confetti for a new medal, more of it for a better one.
+function confetti(medal) {
+  const box = $('#confetti'), colors = ['#ff5e5e', '#ffa53a', '#ffe14d', '#62d66b', '#4aa8ff', '#b76ef0'], bits = [];
+  for (let i = 0; i < 18 + medal * 10; i++) {
+    const b = document.createElement('i'), r = Math.random;
+    b.style.cssText = `left:${(r() * 100).toFixed(1)}%;--c:${colors[i % 6]};--dx:${((r() - 0.5) * 30).toFixed(1)}vw;--spin:${Math.round(360 + r() * 900)}deg;animation-duration:${(1.6 + r() * 1.4).toFixed(2)}s;animation-delay:${(r() * 0.35).toFixed(2)}s`;
+    b.addEventListener('animationend', () => b.remove());
+    bits.push(b);
+  }
+  box.replaceChildren(...bits);
 }
 
 // ---- Pause / menus ---------------------------------------------------------------------------------
@@ -648,10 +729,14 @@ $('#nextBtn').addEventListener('click', async (e) => {
   audio.play('tap');
   const n = e.currentTarget.dataset.next;
   if (n) { await startLevel(LEVELS[+n]); return; }
+  await playAgain();
+});
+async function playAgain() {
   game.setLoadout(loadoutFor(currentLevel)); // (something new from the star shop?)
   await loadWorld(); hideScreens(); game.setPaused(false);
-});
-$('#menuBtn').addEventListener('click', () => { audio.play('tap'); leaveLevel(); });
+}
+$('#againBtn').addEventListener('click', () => { audio.play('tap'); playAgain(); });
+$('#menuBtn').addEventListener('click', () => { audio.play('tap'); leaveLevel('mapScreen'); });
 $('#retryBtn').addEventListener('click', () => { audio.play('tap'); hideScreens(); game.retry(); });
 $('#goMenuBtn').addEventListener('click', () => { audio.play('tap'); leaveLevel(); });
 addEventListener('keydown', (e) => {
@@ -722,27 +807,41 @@ function moveFocus(dir) {
 function menuBack() {
   const id = document.querySelector('.screen.active')?.id;
   if (id === 'pauseScreen' || id === 'weaponScreen') resume();
-  else if (id === 'loadoutScreen' || id === 'installScreen') show('titleScreen');
+  else if (id === 'loadoutScreen' || id === 'installScreen' || id === 'mapScreen') show('titleScreen');
   else if (id === 'settingsScreen') $('#settingsDone').click();
   else if (id === 'shopScreen') $('#shopDone').click();
 }
+// On the map the arrows go from place to place; everywhere else they step through the buttons.
+function steer(dx, dy) {
+  if ($('#mapScreen').classList.contains('active')) { if (map.go(dx, dy)) audio.play('tap', { volume: 0.4 }); return; }
+  moveFocus(dx + dy);
+}
+const ARROW_KEYS = { ArrowDown: [0, 1], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowLeft: [-1, 0] };
 addEventListener('keydown', (e) => {
-  if (!document.querySelector('.screen.active')) return;
-  if (e.code === 'ArrowDown' || e.code === 'ArrowRight') { if (e.target?.type !== 'range') { e.preventDefault(); moveFocus(1); } }
-  if (e.code === 'ArrowUp' || e.code === 'ArrowLeft') { if (e.target?.type !== 'range') { e.preventDefault(); moveFocus(-1); } }
+  const on = document.querySelector('.screen.active');
+  if (!on) return;
+  if (on.id === 'mapScreen') {
+    if (e.code === 'Escape') { menuBack(); return; }
+    // (Enter on a place plays it: the first press only picked it.)
+    if ((e.code === 'Enter' || e.code === 'Space') && document.activeElement?.classList.contains('place')) { e.preventDefault(); if (!e.repeat) $('#mapCard .big-btn:not([hidden])')?.click(); return; }
+  }
+  const way = ARROW_KEYS[e.code];
+  if (way && e.target?.type !== 'range') { e.preventDefault(); steer(...way); }
 });
 function pollMenuPad() {
   requestAnimationFrame(pollMenuPad);
   const p = [...gamepads()].find((x) => x?.connected);
   if (!p || !document.querySelector('.screen.active')) return;
   const edge = (name, down) => { const hit = down && !padPrev[name]; padPrev[name] = down; return hit; };
-  const y = p.axes[1] || 0;
-  if (edge('down', p.buttons[13]?.pressed || y > 0.6)) moveFocus(1);
-  if (edge('up', p.buttons[12]?.pressed || y < -0.6)) moveFocus(-1);
+  const x = p.axes[0] || 0, y = p.axes[1] || 0, onMap = $('#mapScreen').classList.contains('active');
+  if (edge('down', p.buttons[13]?.pressed || y > 0.6)) steer(0, 1);
+  if (edge('up', p.buttons[12]?.pressed || y < -0.6)) steer(0, -1);
+  if (edge('right', p.buttons[15]?.pressed || x > 0.6) && onMap) steer(1, 0);
+  if (edge('left', p.buttons[14]?.pressed || x < -0.6) && onMap) steer(-1, 0);
   if (edge('a', p.buttons[0]?.pressed || p.buttons[9]?.pressed)) {
     unlock();
     const f = document.activeElement;
-    const target = menuButtons().includes(f) ? f : menuButtons().find((b) => b.classList.contains('big-btn') || b.classList.contains('level-card'));
+    const target = onMap && f?.id !== 'mapBack' ? $('#mapCard .big-btn:not([hidden])') : menuButtons().includes(f) ? f : menuButtons().find((b) => b.classList.contains('big-btn') || b.classList.contains('level-card'));
     if (target?.type === 'checkbox') target.click(); else target?.click();
   }
   if (edge('b', p.buttons[1]?.pressed)) menuBack();

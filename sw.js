@@ -2,7 +2,7 @@
 // opens quickly on a phone and works with no internet. CACHE is named after the contents of the
 // files (tools/update_sw.py): publish a change and browsers fetch the new version in the
 // background, and the game moves to it on the title screen (src/app.js).
-const CACHE = 'rainbow-hero-3d-1f7ec9d952';
+const CACHE = 'rainbow-hero-3d-c739aa2483';
 const CORE = [
   './',
   './index.html',
@@ -35,6 +35,7 @@ const CORE = [
   './src/game/hero.js',
   './src/game/level.js',
   './src/game/mechanics.js',
+  './src/game/medals.js',
   './src/game/planets.js',
   './src/game/powers.js',
   './src/game/props.js',
@@ -45,6 +46,7 @@ const CORE = [
   './src/game/tumbleweed.js',
   './src/game/weapons.js',
   './src/game/world.js',
+  './src/game/worldmap.js',
   './src/host.js',
   './src/hud-fold.js',
   './src/ios-fit.js',
@@ -68,6 +70,7 @@ const CORE = [
   './src/levels/menu.js',
   './src/levels/moon.js',
   './src/levels/observatory.js',
+  './src/levels/openings.js',
   './src/levels/parade.js',
   './src/levels/popsicle.js',
   './src/levels/shoebox.js',
@@ -85,6 +88,7 @@ const CORE = [
   './src/levels/tour/venice.js',
   './src/levels/volcano.js',
   './src/main.js',
+  './src/map.js',
   './src/style.css',
   './assets/hero-head.png',
   './assets/hero-head-back.png',
