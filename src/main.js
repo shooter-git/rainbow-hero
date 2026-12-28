@@ -522,7 +522,7 @@ const events = {
     run.newMedal = earned && run.medal > medalOf(prev);
     run.newTime = earned && !!prev?.time && stats.seconds < prev.time;
     run.newBest = earned && !!prev?.score && stats.total > prev.score;
-    if (earned) { save.best[id] = record(prev, run); save.jar += run.pays; writeSave(); }
+    if (earned) { save.best[id] = record(prev, run); save.jar += run.pays; writeSave(); showJar(); }
     bankStars();
     const opened = newlyOpen(LEVELS, before, save), next = nextWorld(LEVELS, save, id);
     startTally(run, prev, opened);
