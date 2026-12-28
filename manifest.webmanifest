@@ -1,0 +1,22 @@
+{
+  "name": "Rainbow Hero Adventure",
+  "short_name": "Rainbow Hero",
+  "description": "A child's drawing comes to life in a 3D platformer with 31 worlds, silly toys to throw and power suits.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#9ddcff",
+  "theme_color": "#7ed6ff",
+  "categories": ["games", "kids"],
+  "icons": [
+    {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "assets/screens/wide.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Playing on a computer"},
+    {"src": "assets/screens/phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Playing on a phone"}
+  ]
+}

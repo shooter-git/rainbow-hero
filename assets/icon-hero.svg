@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#8fd8ff"/>
+  <path d="M0 385c75-40 137-41 235-9 85 28 164 20 277-25v161H0z" fill="#b16c5d"/>
+  <path d="M38 357c73-32 138-37 224-15 98 25 145 19 212-15v72H38z" fill="#cf8559"/>
+
+  <!-- crazy blond hair -->
+  <path d="M237 61c75-5 145 25 183 83 36 55 29 132-9 178-41 48-108 76-173 72-21-1-43-6-61-14 55-19 92-59 100-116 9-62-18-127-72-159 10-15 20-28 32-35Z"
+        fill="#f3d629" stroke="#20252b" stroke-width="12" stroke-linejoin="round"/>
+  <g stroke="#f5dd48" stroke-width="20" stroke-linecap="round" opacity="0.98">
+    <path d="M238 108 L291 50"/>
+    <path d="M257 118 L320 63"/>
+    <path d="M275 131 L345 84"/>
+    <path d="M286 149 L364 112"/>
+    <path d="M295 169 L380 144"/>
+    <path d="M299 190 L387 177"/>
+    <path d="M300 212 L390 209"/>
+    <path d="M296 233 L386 242"/>
+    <path d="M287 254 L376 278"/>
+    <path d="M273 273 L355 315"/>
+    <path d="M255 289 L326 343"/>
+    <path d="M236 300 L294 365"/>
+    <path d="M214 304 L257 377"/>
+  </g>
+  <g stroke="#eecf15" stroke-width="14" stroke-linecap="round" opacity="0.95">
+    <path d="M253 124 L305 78"/>
+    <path d="M273 142 L334 101"/>
+    <path d="M288 167 L360 147"/>
+    <path d="M291 193 L366 191"/>
+    <path d="M284 220 L359 238"/>
+    <path d="M269 246 L335 282"/>
+    <path d="M251 268 L306 316"/>
+  </g>
+
+  <!-- face -->
+  <path d="M124 209c9-58 53-101 110-112 48-10 94-2 128 23 32 24 53 64 53 106 0 42-21 86-54 111-35 27-85 39-133 31-70-12-120-76-104-159Z"
+        fill="#f7efe2" stroke="#20252b" stroke-width="12" stroke-linejoin="round"/>
+
+  <!-- glasses and eyes -->
+  <ellipse cx="217" cy="250" rx="51" ry="59" fill="none" stroke="#2f80ed" stroke-width="14"/>
+  <ellipse cx="315" cy="225" rx="57" ry="58" fill="none" stroke="#2f80ed" stroke-width="14"/>
+  <path d="M262 232c13-12 26-13 41-9" fill="none" stroke="#2f80ed" stroke-width="12" stroke-linecap="round"/>
+  <path d="M258 279l8 38" fill="none" stroke="#2f80ed" stroke-width="10" stroke-linecap="round"/>
+
+  <ellipse cx="217" cy="250" rx="35" ry="41" fill="#fff" stroke="#20252b" stroke-width="7"/>
+  <ellipse cx="315" cy="225" rx="36" ry="40" fill="#fff" stroke="#20252b" stroke-width="7"/>
+  <ellipse cx="217" cy="248" rx="22" ry="28" fill="#2379cf"/>
+  <ellipse cx="315" cy="223" rx="22" ry="28" fill="#2379cf"/>
+  <ellipse cx="222" cy="249" rx="7" ry="10" fill="#102231"/>
+  <ellipse cx="320" cy="224" rx="7" ry="10" fill="#102231"/>
+
+  <!-- smile and tongue -->
+  <path d="M185 313c25 24 59 31 91 22" fill="none" stroke="#20252b" stroke-width="11" stroke-linecap="round"/>
+  <path d="M173 313c-11 1-22 10-27 19" fill="none" stroke="#20252b" stroke-width="11" stroke-linecap="round"/>
+  <path d="M137 291c13-14 29-21 44-23" fill="none" stroke="#20252b" stroke-width="11" stroke-linecap="round"/>
+  <path d="M143 290c13 0 26 11 29 29-14 12-31 10-41 3 0-13 4-23 12-32Z" fill="#d94856" stroke="#20252b" stroke-width="9" stroke-linejoin="round"/>
+
+  <!-- rainbow shirt -->
+  <path d="M168 354h168l12 100c-60 21-128 21-191 0z" fill="#fff" stroke="#20252b" stroke-width="10" stroke-linejoin="round"/>
+  <g stroke-width="17" stroke-linecap="round">
+    <path d="M180 369h145" stroke="#e84343"/>
+    <path d="M178 391h148" stroke="#f18c35"/>
+    <path d="M177 413h149" stroke="#f3d23b"/>
+    <path d="M176 435h150" stroke="#43a95d"/>
+    <path d="M175 457h151" stroke="#347ed4"/>
+  </g>
+</svg>

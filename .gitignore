@@ -1,0 +1,5 @@
+tools/.pydeps/
+__pycache__/
+assets/blender-art/source/
+.DS_Store
+.env*

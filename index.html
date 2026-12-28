@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <meta name="theme-color" content="#7ed6ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rainbow Hero" />
+  <title>Rainbow Hero Adventure</title>
+  <meta name="description" content="A child's drawing comes to life in a 3D platformer. Play free in your browser, on a phone or a computer." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Rainbow Hero Adventure" />
+  <meta property="og:description" content="A child's drawing comes to life in a 3D platformer. Play free in your browser, on a phone or a computer." />
+  <meta property="og:url" content="https://shooter-git.github.io/rainbow-hero/" />
+  <meta property="og:image" content="https://shooter-git.github.io/rainbow-hero/assets/screens/wide.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+  <link rel="preload" href="assets/fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="modulepreload" href="vendor/three.min.js" />
+  <link rel="preload" href="assets/hero-head.png" as="image" />
+  <link rel="stylesheet" href="src/style.css" />
+  <script type="module" src="src/ios-fit.js"></script>
+</head>
+<body>
+  <canvas id="game" aria-label="Rainbow Hero game"></canvas>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hud" hidden>
+    <div class="hud-left">
+      <div class="hud-row">
+        <div id="hearts" class="hearts" aria-label="Hearts"></div>
+        <div class="chip crayon-chip" id="crayonSlots" aria-label="Crayons found"></div>
+      </div>
+      <div class="hud-row">
+        <div class="chip meter-chip" id="gearMeter" title="Gear fuel (J / Shift / gamepad B)"><span id="gearMeterIcon">🪂</span><i class="bar"><i id="gearMeterFill"></i></i></div>
+        <div class="chip meter-chip" id="powerMeter" title="Power (E / gamepad Y)"><span id="powerMeterIcon">✨</span><i class="bar power"><i id="powerMeterFill"></i></i><b id="powerMeterText"></b></div>
+      </div>
+    </div>
+    <div id="viewBadge" class="view-badge" aria-live="polite"><span id="viewIcon">↔</span><span id="viewName">Side Scroller</span></div>
+    <div class="hud-right">
+      <button id="weaponChip" class="chip weapon-chip" type="button" aria-label="Choose a toy to throw"><span id="weaponIcon">🌈</span><b id="weaponName">Rainbow Blaster</b></button>
+      <div class="chip"><span aria-hidden="true">★</span><b id="sparkleCount">0</b></div>
+      <button id="pauseBtn" class="round-btn" type="button" aria-label="Pause">❚❚</button>
+    </div>
+  </div>
+  <div id="bossBar" class="boss-bar" hidden><b id="bossName">Boss</b><div class="boss-track"><i id="bossFill"></i></div></div>
+  <div id="fpsMeter" class="fps-meter" hidden></div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="hint" class="hint" aria-live="polite"></div>
+  <div id="glasses" class="glasses" aria-hidden="true"><i></i><i></i></div>
+  <div id="flash" class="flash" aria-hidden="true"></div>
+  <div id="superBanner" class="super-banner" aria-hidden="true"><i class="speed"></i><i class="burst"></i><b></b></div>
+  <div id="waterFx" class="water-fx" aria-hidden="true"></div>
+
+  <!-- Touch controls -->
+  <div id="touch" class="touch" hidden>
+    <div id="stickZone" class="stick-zone">
+      <div id="stickBase" class="stick-base"><div class="stick-arrows" id="stickArrows"></div><div id="stickKnob" class="stick-knob"></div></div>
+      <div class="stick-ghost" id="stickGhost">Move</div>
+    </div>
+    <div id="lookZone" class="look-zone"></div>
+    <div class="touch-buttons">
+      <button id="btnPower" class="tbtn power ring" type="button" aria-label="Power"><span id="btnPowerIcon">✨</span><small id="btnPowerLabel">Power</small></button>
+      <button id="btnGear" class="tbtn gear ring" type="button" aria-label="Gear"><span id="btnGearIcon">🪂</span><small>Gear</small></button>
+      <button id="btnFire" class="tbtn fire" type="button" aria-label="Throw"><span id="btnFireIcon">🌈</span><small>Throw</small></button>
+      <button id="btnJump" class="tbtn jump" type="button" aria-label="Jump"><span>⤒</span><small>Jump</small></button>
+    </div>
+  </div>
+
+  <!-- Title -->
+  <section id="titleScreen" class="screen active">
+    <div class="card title-card">
+      <img class="title-hero" src="assets/hero-head.png" alt="" draggable="false" />
+      <h1 class="game-title" aria-label="Rainbow Hero"><span class="c1">R</span><span class="c2">a</span><span class="c3">i</span><span class="c4">n</span><span class="c5">b</span><span class="c6">o</span><span class="c7">w</span> <span class="c2">H</span><span class="c3">e</span><span class="c4">r</span><span class="c5">o</span></h1>
+      <p class="tagline">A drawing came to life — in 3D!</p>
+      <div id="levelList" class="level-list"></div>
+      <div class="title-row">
+        <button id="loadoutBtn" class="ghost-btn" type="button">🎒 Gear, powers &amp; toys</button>
+        <button id="settingsBtn" class="ghost-btn" type="button">⚙ Settings</button>
+        <a class="ghost-btn" href="classic.html">Classic 2D worlds</a>
+        <button class="ghost-btn full-btn" type="button" hidden>⛶ Full screen</button>
+        <button id="installBtn" class="ghost-btn" type="button" hidden>⬇ Install app</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  <section id="loadingScreen" class="screen">
+    <div class="card small-card"><img class="spin-hero" src="assets/hero-head.png" alt="" /><p>Coloring the world…</p></div>
+  </section>
+
+  <!-- Pause -->
+  <section id="pauseScreen" class="screen overlay">
+    <div class="card small-card">
+      <h2>Paused</h2>
+      <button id="resumeBtn" class="big-btn" type="button">Keep playing</button>
+      <button id="restartBtn" class="ghost-btn" type="button">Start level over</button>
+      <button id="pauseSettingsBtn" class="ghost-btn" type="button">⚙ Settings</button>
+      <button class="ghost-btn full-btn" type="button" hidden>⛶ Full screen</button>
+      <button id="quitBtn" class="ghost-btn" type="button">Leave level</button>
+    </div>
+  </section>
+
+  <!-- How to install on iPhone and iPad (other browsers have their own install prompt) -->
+  <section id="installScreen" class="screen overlay">
+    <div class="card small-card">
+      <h2>Play it like an app</h2>
+      <ol class="steps">
+        <li>Tap the <b>Share</b> button in your browser</li>
+        <li>Choose <b>Add to Home Screen</b></li>
+        <li>Open <b>Rainbow Hero</b> from its new icon</li>
+      </ol>
+      <p class="keys">It fills the whole screen and works without internet.</p>
+      <button id="installDone" class="big-btn" type="button">Got it</button>
+    </div>
+  </section>
+
+  <!-- Level complete -->
+  <section id="completeScreen" class="screen overlay">
+    <div class="card small-card">
+      <h2>Home sweet home!</h2>
+      <div id="stars" class="stars"></div>
+      <p id="completeStats"></p>
+      <button id="nextBtn" class="big-btn" type="button">Play again</button>
+      <button id="menuBtn" class="ghost-btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- Out of hearts -->
+  <section id="gameOverScreen" class="screen overlay">
+    <div class="card small-card">
+      <img class="title-hero small" src="assets/hero-head.png" alt="" />
+      <h2>Oops! Try again?</h2>
+      <button id="retryBtn" class="big-btn" type="button">Back to the flag</button>
+      <button id="goMenuBtn" class="ghost-btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- Toy picker (in game) -->
+  <section id="weaponScreen" class="screen overlay">
+    <div class="card small-card">
+      <h2>Pick a toy to throw</h2>
+      <div id="weaponGrid" class="toy-grid"></div>
+      <button id="weaponDone" class="big-btn" type="button">Back to playing</button>
+    </div>
+  </section>
+
+  <!-- Loadout (title) -->
+  <section id="loadoutScreen" class="screen overlay">
+    <div class="card loadout">
+      <h2>Gear, powers &amp; toys</h2>
+      <p class="keys" id="loadoutNote"></p>
+      <section class="pick-section">
+        <div class="pick-head"><b>Gear</b><span id="gearPicked"></span></div>
+        <div class="tile-grid" id="gearGrid"></div>
+      </section>
+      <section class="pick-section">
+        <div class="pick-head"><b>Power</b><span id="powerPicked"></span></div>
+        <div class="tile-grid" id="powerGrid"></div>
+      </section>
+      <section class="pick-section">
+        <div class="pick-head"><b>Toys</b><span id="toyPicked"></span></div>
+        <div class="tile-grid" id="toyGrid"></div>
+      </section>
+      <button id="loadoutDone" class="big-btn" type="button">Done</button>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settingsScreen" class="screen overlay">
+    <div class="card small-card settings">
+      <h2>Settings</h2>
+      <label>Music <input id="musicVol" type="range" min="0" max="100" step="5" /></label>
+      <label>Sounds <input id="sfxVol" type="range" min="0" max="100" step="5" /></label>
+      <label class="row"><input id="showTouch" type="checkbox" /> Always show touch buttons</label>
+      <label class="row"><input id="unlockAll" type="checkbox" /> Open all worlds</label>
+      <label class="row"><input id="showFps" type="checkbox" /> Show frame rate</label>
+      <label class="row"><input id="cheatMode" type="checkbox" /> Cheat mode: every toy, gear and power, 5 hearts (doesn't save progress)</label>
+      <p class="keys">Keys: arrows/WASD move · Space jump · X throw · J/Shift gear · E power (E again: super move) · C/Ctrl fly down · Q next toy · F full screen · Esc pause<br />Gamepad: stick move · A jump · X throw · B gear · Y power (Y again: super move) · right stick down: fly down · bumpers next toy · Start pause</p>
+      <button id="settingsDone" class="big-btn" type="button">Done</button>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

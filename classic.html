@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#7ed6ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rainbow Hero" />
+  <title>Rainbow Hero Adventure</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+  <link rel="stylesheet" href="styles.css?v=77" />
+  <link rel="preload" href="assets/audio/splash.ogg" as="audio" type="audio/ogg">
+  <link rel="preload" href="assets/audio/confirm.ogg" as="audio" type="audio/ogg">
+  <link rel="preload" href="assets/audio/tap.ogg" as="audio" type="audio/ogg">
+  <link rel="preload" href="assets/audio/back.ogg" as="audio" type="audio/ogg">
+  <link rel="preload" href="assets/audio/select.ogg" as="audio" type="audio/ogg">
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <section id="splashScreen" class="screen active" aria-label="Rainbow Hero splash">
+      <div class="paper-card title-card splash-card">
+        <div class="hero-badge splash-hero" aria-hidden="true">
+          <img src="assets/hero-head.png" alt="" draggable="false" />
+        </div>
+        <p class="eyebrow">A drawing came to life</p>
+        <h1 class="game-title" aria-label="Rainbow Hero"><span class="c1">R</span><span class="c2">a</span><span class="c3">i</span><span class="c4">n</span><span class="c5">b</span><span class="c6">o</span><span class="c7">w</span> <span class="c2">H</span><span class="c3">e</span><span class="c4">r</span><span class="c5">o</span></h1>
+        <p class="splash-line">The crayons are still wet.</p>
+        <button id="splashStart" class="primary-btn" type="button" data-audio-launch disabled>Play with sound</button>
+        <p id="splashStatus" class="splash-status" role="status">Waking up the sound…</p>
+      </div>
+    </section>
+
+    <section id="titleScreen" class="screen" aria-label="Rainbow Hero start screen">
+      <div class="paper-card title-card">
+        <div class="hero-badge" aria-hidden="true">
+          <img src="assets/hero-head.png" alt="" draggable="false" />
+        </div>
+        <p class="eyebrow">A drawing came to life</p>
+        <h1 class="game-title" aria-label="Rainbow Hero"><span class="c1">R</span><span class="c2">a</span><span class="c3">i</span><span class="c4">n</span><span class="c5">b</span><span class="c6">o</span><span class="c7">w</span> <span class="c2">H</span><span class="c3">e</span><span class="c4">r</span><span class="c5">o</span></h1>
+        <div class="title-actions">
+          <button id="playBtn" class="primary-btn">Play</button>
+          <button id="levelSelectBtn" class="secondary-btn">Level Select</button>
+        </div>
+        <div id="equipPanel" class="equip-panel" hidden>
+          <div class="loadout-previews">
+            <canvas id="loadoutPreview" class="loadout-preview" width="180" height="250" role="img" aria-label="Preview of the selected costume and mobility gear"></canvas>
+            <div id="weaponPreview" class="weapon-preview" role="img" aria-label="Rainbow Blaster weapon preview">
+              <span id="weaponPreviewIcon" aria-hidden="true">🌈</span>
+            </div>
+          </div>
+          <div id="mobilityRow" class="equip-row">
+            <span class="equip-label" id="mobilityLabel">Mobility</span>
+            <div class="equip-controls" role="group" aria-labelledby="mobilityLabel">
+              <button id="mobilityPrev" class="tiny-arrow" type="button" aria-label="Previous mobility">◀</button>
+              <strong id="mobilityChoice">Trampoline Pack</strong>
+              <button id="mobilityNext" class="tiny-arrow" type="button" aria-label="Next mobility">▶</button>
+            </div>
+          </div>
+          <div id="powerRow" class="equip-row">
+            <span class="equip-label" id="powerLabel">Power</span>
+            <div class="equip-controls" role="group" aria-labelledby="powerLabel">
+              <button id="powerPrev" class="tiny-arrow" type="button" aria-label="Previous power">◀</button>
+              <strong id="powerChoice">No Power</strong>
+              <button id="powerNext" class="tiny-arrow" type="button" aria-label="Next power">▶</button>
+            </div>
+          </div>
+          <div id="weaponRow" class="equip-row" hidden>
+            <span class="equip-label" id="weaponLabel">Weapon</span>
+            <div class="equip-controls" role="group" aria-labelledby="weaponLabel">
+              <button id="weaponPrev" class="tiny-arrow" type="button" aria-label="Previous weapon">◀</button>
+              <strong id="weaponChoice">Rainbow Blaster</strong>
+              <button id="weaponNext" class="tiny-arrow" type="button" aria-label="Next weapon">▶</button>
+            </div>
+          </div>
+        </div>
+        <div class="mini-row">
+          <button id="installBtn" class="text-btn" hidden>Install App</button>
+          <button id="settingsOpenBtn" class="text-btn" type="button" aria-haspopup="dialog">Settings</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="levelSelectScreen" class="screen" aria-label="Level select">
+      <div class="paper-card menu-card">
+        <div class="menu-header"><button class="back-btn" data-back="title">←</button><h2>Choose a World</h2><span class="header-spacer" aria-hidden="true"></span></div>
+        <div id="levelGrid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen" aria-label="Game">
+      <div id="gameWrap" class="game-wrap">
+        <canvas id="gameCanvas" width="1280" height="720" aria-label="Rainbow Hero game canvas"></canvas>
+
+        <div class="hud top-left">
+          <div class="hud-pill"><span id="levelName">Backyard Breakout</span></div>
+          <div class="hud-pill compact"><span id="crayonHud">🖍 0/6</span></div>
+        </div>
+        <div class="hud top-right">
+          <div class="hud-pill compact" id="heartHud">♥♥♥</div>
+          <div class="fuel-wrap"><span id="fuelLabel">TRAMP</span><div class="fuel-bar"><i id="fuelBar"></i></div></div>
+          <button id="pauseBtn" class="icon-btn" aria-label="Pause">Ⅱ</button>
+        </div>
+        <button id="weaponHud" class="weapon-hud" aria-label="Choose weapon"><span id="weaponIcon">🌈</span><span id="weaponName">Rainbow Blaster</span></button>
+        <div id="weaponPicker" class="weapon-picker" role="dialog" aria-modal="true" aria-label="Choose a weapon" hidden>
+          <div class="weapon-picker-card">
+            <div class="weapon-picker-head"><h2>Choose a weapon</h2><button id="weaponPickerClose" type="button" aria-label="Close weapon chooser">×</button></div>
+            <p>Tap a toy to equip it. Find weapon pickups to add more.</p>
+            <div id="weaponPickerGrid" class="weapon-picker-grid"></div>
+          </div>
+        </div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+        <div class="controller-overlay" aria-label="Touch controls">
+          <div id="moveZone" class="move-zone" role="group" aria-label="Drag the ball left or right to move. It turns as soon as the ball crosses the middle.">
+            <div class="move-ring" aria-hidden="true"></div>
+            <div id="moveNub" class="move-nub"></div>
+          </div>
+          <div class="action-pad">
+            <button id="powerBtn" class="touch-btn round swap" data-action="special" aria-label="Use special power"><span class="power-icon" aria-hidden="true">⚡</span><span id="powerStatus">POWER</span></button>
+            <button id="mobilityBtn" class="touch-btn round jet" data-hold="jet" aria-label="Mobility action"><span id="mobilityBtnIcon">🪂</span><span id="mobilityBtnLabel">TRAMP</span></button>
+            <button id="fireBtn" class="touch-btn round fire" data-hold="fire" aria-label="Fire weapon">✦<span id="fireBtnLabel">FIRE</span></button>
+            <button class="touch-btn round jump" data-action="jump" aria-label="Jump">JUMP</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pauseScreen" class="screen overlay-screen" aria-label="Paused">
+      <div class="paper-card menu-card narrow">
+        <h2>Paused</h2>
+        <button id="resumeBtn" class="primary-btn">Keep Playing</button>
+        <button id="restartLevelBtn" class="secondary-btn">Restart Level</button>
+        <button id="pauseLevelsBtn" class="secondary-btn">Level Select</button>
+        <button id="pauseSettingsBtn" class="secondary-btn" type="button">Settings</button>
+        <button id="pauseTitleBtn" class="text-btn">Quit to Title</button>
+      </div>
+    </section>
+
+    <section id="completeScreen" class="screen overlay-screen" aria-label="Level complete">
+      <div class="paper-card menu-card narrow">
+        <p class="eyebrow">Page complete</p>
+        <h2 id="completeTitle">World Cleared!</h2>
+        <p id="completeStats"></p>
+        <button id="nextLevelBtn" class="primary-btn">Next World</button>
+        <button id="completeLevelsBtn" class="secondary-btn">Level Select</button>
+      </div>
+    </section>
+
+    <div id="settingsModal" class="modal" hidden>
+      <button class="modal-scrim" type="button" data-close-settings aria-label="Close settings"></button>
+      <div class="paper-card menu-card narrow settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="menu-header">
+          <button id="settingsClose" class="back-btn" type="button" data-close-settings aria-label="Close settings">←</button>
+          <h2 id="settingsTitle">Settings</h2>
+          <span class="header-spacer" aria-hidden="true"></span>
+        </div>
+        <button id="soundBtn" class="primary-btn cheat-toggle" type="button" aria-pressed="true">Sound: On</button>
+        <div class="volume-field">
+          <div class="volume-row">
+            <label for="sfxVolume">Effects</label>
+            <output id="sfxVolumeLabel" for="sfxVolume">100%</output>
+          </div>
+          <input id="sfxVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Sound effects volume" />
+        </div>
+        <div class="volume-field">
+          <div class="volume-row">
+            <label for="musicVolume">Music</label>
+            <output id="musicVolumeLabel" for="musicVolume">100%</output>
+          </div>
+          <input id="musicVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume" />
+        </div>
+        <button id="fullscreenBtn" class="secondary-btn" type="button">Full Screen</button>
+        <button id="artBtn" class="secondary-btn" type="button" aria-pressed="true">Blender Art: On</button>
+        <section class="cheat-settings" aria-labelledby="cheatTitle">
+          <h3 id="cheatTitle">Cheats</h3>
+          <button id="cheatBtn" class="primary-btn cheat-toggle" type="button" aria-pressed="false">Cheat Mode: Off</button>
+        </section>
+        <details class="pad-settings">
+          <summary id="padTitle">Controller</summary>
+          <p id="padStatus" class="pad-status">No controller connected</p>
+          <div class="pad-row pad-fixed"><span>Move</span><span class="pad-fixed-value">Stick &amp; D-pad</span></div>
+          <div id="padBinds" class="pad-binds"></div>
+          <p class="pad-note">Tap an action, then press a controller button.</p>
+          <button id="padReset" class="text-btn" type="button">Reset controller</button>
+        </details>
+      </div>
+    </div>
+
+    <section id="gameOverScreen" class="screen overlay-screen" aria-label="Game over">
+      <div class="paper-card menu-card narrow">
+        <p class="eyebrow">The scribbles won that round</p>
+        <h2>Try Again?</h2>
+        <button id="retryBtn" class="primary-btn">Retry</button>
+        <button id="gameOverLevelsBtn" class="secondary-btn">Level Select</button>
+      </div>
+    </section>
+  </main>
+  <script src="game.js?v=77"></script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+{
+  "checked": "2026-09-28",
+  "files": [
+    {
+      "file": "menu-bed.ogg",
+      "title": "Head in the Sand (seamless loop)",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/head-in-the-sand-seamless-loop",
+      "license": "CC0"
+    },
+    {
+      "file": "splash.ogg",
+      "title": "Short music jingles — jingles_NES00",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/85-short-music-jingles",
+      "license": "CC0"
+    },
+    {
+      "file": "confirm.ogg",
+      "title": "Interface Sounds — confirmation_001",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/interface-sounds",
+      "license": "CC0"
+    },
+    {
+      "file": "tap.ogg",
+      "title": "Interface Sounds — pluck_001",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/interface-sounds",
+      "license": "CC0"
+    },
+    {
+      "file": "back.ogg",
+      "title": "Interface Sounds — back_001",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/interface-sounds",
+      "license": "CC0"
+    },
+    {
+      "file": "select.ogg",
+      "title": "Interface Sounds — select_002",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/interface-sounds",
+      "license": "CC0"
+    },
+    {
+      "file": "music/menu",
+      "title": "Ice Cream Truck Theme — \"Childhood Flavors\"",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/ice-cream-truck-theme",
+      "license": "CC0",
+      "author": "CleytonKauffman"
+    },
+    {
+      "file": "music/meadow",
+      "title": "Children's March Theme",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/childrens-march-theme",
+      "license": "CC0",
+      "author": "CleytonKauffman"
+    },
+    {
+      "file": "music/canyon",
+      "title": "Lasso Lady (seamless loop)",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/lasso-lady-seamless-loop",
+      "license": "CC0",
+      "author": "congusbongus"
+    },
+    {
+      "file": "music/city",
+      "title": "Starlight City (Loop included) — \"Starlight City LOOP\"",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/starlight-city-loop-included",
+      "license": "CC0",
+      "author": "Zane Little Music"
+    },
+    {
+      "file": "music/space",
+      "title": "Magic Space",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/magic-space",
+      "license": "CC0",
+      "author": "CodeManu"
+    },
+    {
+      "file": "music/boss",
+      "title": "4 Chiptunes (Adventure) — \"3. Boss Fight\"",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/4-chiptunes-adventure",
+      "license": "CC0",
+      "author": "Juhani Junkala (SubspaceAudio)"
+    },
+    {
+      "file": "music/sky",
+      "title": "Happy Wireframes",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/happy-wireframes",
+      "license": "CC0",
+      "author": "Bobjt"
+    },
+    {
+      "file": "music/win",
+      "title": "8bit Action Jingle & Mini Loop — \"Stage Clear Short (Jingle)\"",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/8bit-action-jingle-mini-loop",
+      "license": "CC0",
+      "author": "MintoDog"
+    },
+    {
+      "file": "music/start",
+      "title": "Racing Game Finish & Jingle — \"Start Grid (Jingle)\"",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/racing-game-finish-jingle",
+      "license": "CC0",
+      "author": "MintoDog",
+      "notes": "trimmed to 3.0 s with a short fade-out"
+    },
+    {
+      "file": "sfx/jump-1",
+      "title": "Digital Audio — phaseJump3",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/jump-2",
+      "title": "Digital Audio — phaseJump2",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/jump-3",
+      "title": "Plumber Jump",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/plumber-jump",
+      "license": "CC0",
+      "author": "Aeva"
+    },
+    {
+      "file": "sfx/land-1",
+      "title": "Impact Sounds — impactSoft_medium_000 + footstep_grass_001 (layered)",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/land-2",
+      "title": "Impact Sounds — impactSoft_medium_002 + footstep_grass_002 (layered)",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/step-1",
+      "title": "Impact Sounds — footstep_grass_000",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)",
+      "notes": "normalized to -12 dBFS peak (intentionally soft)"
+    },
+    {
+      "file": "sfx/step-2",
+      "title": "Impact Sounds — footstep_grass_001",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)",
+      "notes": "normalized to -12 dBFS peak (intentionally soft)"
+    },
+    {
+      "file": "sfx/step-3",
+      "title": "Impact Sounds — footstep_grass_003",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)",
+      "notes": "normalized to -12 dBFS peak (intentionally soft)"
+    },
+    {
+      "file": "sfx/step-4",
+      "title": "Impact Sounds — footstep_grass_004",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)",
+      "notes": "normalized to -12 dBFS peak (intentionally soft)"
+    },
+    {
+      "file": "sfx/crayon",
+      "title": "Secret Coin",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/secret-coin",
+      "license": "CC0",
+      "author": "Aeva",
+      "notes": "shortened to 1.2 s with fade-out"
+    },
+    {
+      "file": "sfx/sparkle-1",
+      "title": "10 8bit coin sounds — coin1",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/10-8bit-coin-sounds",
+      "license": "CC0",
+      "author": "Luke.RUSTLTD"
+    },
+    {
+      "file": "sfx/sparkle-2",
+      "title": "10 8bit coin sounds — coin3",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/10-8bit-coin-sounds",
+      "license": "CC0",
+      "author": "Luke.RUSTLTD"
+    },
+    {
+      "file": "sfx/sparkle-3",
+      "title": "10 8bit coin sounds — coin5",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/10-8bit-coin-sounds",
+      "license": "CC0",
+      "author": "Luke.RUSTLTD"
+    },
+    {
+      "file": "sfx/shoot-1",
+      "title": "Digital Audio — laser7",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)",
+      "notes": "shortened to 0.4 s with fade-out"
+    },
+    {
+      "file": "sfx/shoot-2",
+      "title": "Digital Audio — laser8",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)",
+      "notes": "shortened to 0.4 s with fade-out"
+    },
+    {
+      "file": "sfx/shoot-3",
+      "title": "Digital Audio — laser9",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)",
+      "notes": "shortened to 0.4 s with fade-out"
+    },
+    {
+      "file": "sfx/pop-1",
+      "title": "Pop sounds — pop3",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/pop-sounds-0",
+      "license": "CC0",
+      "author": "EZduzziteh"
+    },
+    {
+      "file": "sfx/pop-2",
+      "title": "Pop sounds — pop8",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/pop-sounds-0",
+      "license": "CC0",
+      "author": "EZduzziteh"
+    },
+    {
+      "file": "sfx/squish-1",
+      "title": "Squish Sounds Effects — squish_02",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/squish-sounds-effects",
+      "license": "CC0",
+      "author": "EZduzziteh"
+    },
+    {
+      "file": "sfx/squish-2",
+      "title": "Squish Sounds Effects — squish_04",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/squish-sounds-effects",
+      "license": "CC0",
+      "author": "EZduzziteh"
+    },
+    {
+      "file": "sfx/bounce-1",
+      "title": "BOING!",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/boing",
+      "license": "CC0",
+      "author": "Aeva",
+      "notes": "shortened to 0.9 s with fade-out"
+    },
+    {
+      "file": "sfx/bounce-2",
+      "title": "Boings — bung_01",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/boings",
+      "license": "CC0",
+      "author": "EZduzziteh"
+    },
+    {
+      "file": "sfx/hurt-1",
+      "title": "Digital Audio — highDown",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/hurt-2",
+      "title": "Digital Audio — phaserDown1",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/whoosh",
+      "title": "Air Woosh Move (layered with Kenney Digital Audio powerUp9 sparkle)",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/air-woosh-move",
+      "license": "CC0",
+      "author": "Almitory; sparkle layer by Kenney Vleugels",
+      "notes": "sparkle layer source: https://kenney.nl/assets/digital-audio (CC0)"
+    },
+    {
+      "file": "sfx/checkpoint",
+      "title": "Music Jingles — jingles_NES11",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/music-jingles",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/heart",
+      "title": "Magic Words + Healing Sound Effect — health_restore",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/magic-words-healing-sound-effect",
+      "license": "CC0",
+      "author": "Spring Spring",
+      "notes": "shortened to 1.6 s with fade-out"
+    },
+    {
+      "file": "sfx/gate",
+      "title": "Cure Magic — Cure6",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/cure-magic",
+      "license": "CC0",
+      "author": "Someoneman"
+    },
+    {
+      "file": "sfx/splash",
+      "title": "40 CC0 water / splash / slime SFX — splash_04",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "license": "CC0",
+      "author": "rubberduck"
+    },
+    {
+      "file": "sfx/tap",
+      "title": "Interface Sounds — pluck_001",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/back",
+      "title": "Interface Sounds — back_001",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/door",
+      "title": "RPG Audio — doorOpen_1",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/bosshit-1",
+      "title": "Impact Sounds — impactPunch_medium_002",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/bosshit-2",
+      "title": "Impact Sounds — impactPunch_heavy_001",
+      "provider": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0",
+      "author": "Kenney Vleugels (Kenney.nl)"
+    },
+    {
+      "file": "sfx/roar",
+      "title": "16 Monster Growls — monster.8",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/16-monster-growls",
+      "license": "CC0",
+      "author": "StarNinjas"
+    },
+    {
+      "file": "sfx/powerup",
+      "title": "Cure Magic — Cure7",
+      "provider": "OpenGameArt",
+      "source": "https://opengameart.org/content/cure-magic",
+      "license": "CC0",
+      "author": "Someoneman"
+    }
+  ]
+}
