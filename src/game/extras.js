@@ -1505,7 +1505,7 @@ export class WorldExtras {
     const lens = [0];
     for (let i = 1; i < path.length; i++) lens.push(lens[i - 1] + path[i].distanceTo(path[i - 1]));
     const total = lens[lens.length - 1];
-    const solid = box(path[0].x - w / 2, path[0].y - 0.4, path[0].z - d / 2, path[0].x + w / 2, path[0].y, path[0].z + d / 2, { style: 'ride', bouncy: r.bouncy || 0 });
+    const solid = box(path[0].x - w / 2, path[0].y - 0.4, path[0].z - d / 2, path[0].x + w / 2, path[0].y, path[0].z + d / 2, { style: 'ride', bouncy: r.bouncy || 0, oneWay: !!r.through });
     this.level.solids.push(solid);
     const model = rideModel(r.model || 'plain', w, d, r.color);
     if (r.color) model.traverse((m) => { if (m.isMesh && m.material?.color && ['#ff6b5e', '#ff8fc8'].includes('#' + m.material.color.getHexString())) { m.material = m.material.clone(); m.material.color.set(r.color); m.material.emissive?.set?.(r.color); } });

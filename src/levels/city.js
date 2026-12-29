@@ -82,7 +82,8 @@ export default {
     block(244, 0, 6, 248, 1.4, 10, 'stone'),
   ],
 
-  springs: [[152, 0, 8]],
+  // (The first is down on the street, under the fire escapes: the way back up if you slip past the lift.)
+  springs: [[37.2, 0, 0, 22], [152, 0, 8]],
 
   launchers: [
     // The plaza fountain, and the park's.

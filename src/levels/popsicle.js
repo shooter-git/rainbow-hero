@@ -103,7 +103,8 @@ export default {
     { b: [244, R, -12, 248, 3.2, -4], kind: 'slide', dir: Math.PI / 2, strength: 13 },
   ],
 
-  springs: [[80, H, 0, 11.7]],
+  // (Down between the giant pops there's nothing to climb, so a spring in each gap sends you back up.)
+  springs: [[80, H, 0, 11.7], [20.75, V, 0, 21.5], [25.25, V, 0, 21.5], [29.75, V, 0, 21.5], [34, V, 0, 21.5]],
 
   rides: [
     // The toboggan.

@@ -90,6 +90,9 @@ export default {
     mushroom(262, 0, 1.4, 3, 15, 4),
   ],
 
+  // (The mushroom pit is too deep to jump out of, so there's a spring beside each mushroom.)
+  springs: [[19.05, -4, 0, 17], [24.25, -4, 0, 17], [30.2, -4, 0, 17]],
+
   drips: [
     { x: 7, y: 7.2, z: 0 }, { x: 12.5, y: 7.2, z: 0, len: 2.5 },
     { x: 59, y: 7.2, z: 0 }, { x: 63.5, y: 7.2, z: 0, len: 2.5 }, { x: 68, y: 7.2, z: 0 },

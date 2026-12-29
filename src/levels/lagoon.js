@@ -11,8 +11,9 @@ const rock = (x0, x1, top, hz = 2.5) => block(x0, -5, -hz, x1, top, hz, 'stone')
 // A bubble column: tall ones lift you high, low ones are a cushion under a gap that catches a
 // fall quickly and pops you back up to dock height.
 const bubbles = (x0, x1, top = 0.7, z0 = -2, z1 = 2, y0 = -4.5) => ({ b: [x0, y0, z0, x1, top, z1], kind: 'updraft', strength: top > 1 ? 28 : 60, cap: 9 });
-// A glowing jellyfish bobbing up and down: land on its dome and it bounces you high.
-const jelly = (x, y0, bob = 1.4, speed = 0.9, z = 0, size = 2.6) => ({ path: [[x, y0, z], [x, y0 + bob, z]], size: [size, size], model: 'jellyfish', speed, loop: 'pingpong', pause: 0.3, bouncy: 13, bob: 0.05 });
+// A glowing jellyfish bobbing up and down: land on its dome and it bounces you high. (You can come
+// up through it from below, so it never pins you down in the bubbles.)
+const jelly = (x, y0, bob = 1.4, speed = 0.9, z = 0, size = 2.6) => ({ path: [[x, y0, z], [x, y0 + bob, z]], size: [size, size], model: 'jellyfish', speed, loop: 'pingpong', pause: 0.3, bouncy: 13, through: true, bob: 0.05 });
 // A rock arch out in the lagoon, for the manta ray to glide under.
 const arch = (x, z0, z1) => [block(x - 1, -4, z0, x + 1, 3.4, z0 + 1.2, 'stone'), block(x - 1, -4, z1 - 1.2, x + 1, 3.4, z1, 'stone'), block(x - 1.2, 3.4, z0, x + 1.2, 4.4, z1, 'stone')];
 const R = 28; // the reef maze and the docks home, moved along from where they used to be

@@ -43,7 +43,7 @@ export default {
     // The meadow, the moat and the drawbridge, the gatehouse.
     ground(-12, 10),
     block(10, -5, -3, 18, -3, 3, 'stone'), // the moat bed
-    block(10, -0.3, -1.6, 18, 0, 1.6, 'wood'), // the drawbridge
+    { ...block(10, -0.3, -1.6, 18, 0, 1.6, 'wood'), oneWay: true }, // the drawbridge (you can climb up through it out of the moat)
     block(19.4, 0, -3, 24, 7, -2.4, 'stone'), block(19.4, 0, 2.4, 24, 7, 3, 'stone'), block(19.4, 4.6, -2.4, 24, 7, 2.4, 'stone'),
     // The inner ward, the catapult, and the steps up (for when you'd rather walk).
     ground(18, 44),

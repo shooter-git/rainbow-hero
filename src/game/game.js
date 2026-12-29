@@ -26,6 +26,7 @@ const GRAVITY = 32;
 const JUMP_V = 12.4;
 const COYOTE = 0.11;
 const JUMP_BUFFER = 0.14;
+const FLOAT_COYOTE = 0.9; // the same for updrafts: long enough for the whole bob up out of the top and back
 
 export class Game {
   constructor({ canvas, input, audio, events }) {
@@ -504,7 +505,12 @@ export class Game {
         h.onGround = false; h.jumpBuffer = 0; h.bounced = true;
         this.audio.play('swim');
         this.particles.burst(h.x, h.y + 0.6, h.z, 6, ['#ffffff', '#bfefff'], 2);
-      } else if (h.jumpBuffer > 0 && (h.onGround || h.coyote > 0)) {
+      } else if (h.jumpBuffer > 0 && (h.onGround || h.coyote > 0 || h.floating > 0)) {
+        // (Bubbles, steam and other updrafts hold you up, so you can jump off them like off the
+        // ground. Without this, a gap with bubbles in it was a trap: they catch you and keep you
+        // bobbing, never on the ground, and never let you jump out. These jumps go their full
+        // height even on a quick tap.)
+        const floated = !h.onGround && h.coyote <= 0;
         // Jumping off something moving (a boat, a raft, a moving platform) keeps its speed, so a hop
         // on a gondola or over a pencil lands you back on board rather than behind it.
         if (h.onGround && h.ground?.delta) {
@@ -512,7 +518,8 @@ export class Game {
           if (Math.hypot(dx, dz) / dt > 2) { h.vx += dx / dt; h.vz += dz / dt; h.carryV = { x: dx / dt, z: dz / dt }; }
         }
         h.vy = JUMP_V * this.powers.jumpMul() * fx.jump * G;
-        h.onGround = false; h.coyote = 0; h.jumpBuffer = 0;
+        h.onGround = false; h.coyote = 0; h.jumpBuffer = 0; h.floating = 0;
+        if (floated) h.bounced = true;
         this.audio.play('jump');
         this.particles.burst(h.x, h.y + 0.1, h.z, 5, ['#ffffff'], 2);
       }
@@ -526,18 +533,22 @@ export class Game {
       if (h.swimming) {
         // In water: most of gravity cancelled, a gentle rise while Jump is held, gentle sinking otherwise.
         h.vy += grav * 0.82 * dt;
-        if (input.held.jump) h.vy = Math.min(h.vy + 9 * dt, 4.5);
+        // (It never slows a faster rise: that used to swallow the leap out at the top, so you couldn't
+        // climb out onto a bank or back aboard a boat.)
+        if (input.held.jump && h.vy < 4.5) h.vy = Math.min(h.vy + 9 * dt, 4.5);
         // Canals, ponds and sinks (not deep water you're meant to dive in): you float, head up,
         // swimming along the top.
         if (!fx.deep && h.y + 1.25 < fx.surface) h.vy = Math.min(h.vy + 16 * dt, 3);
-        h.vy = clamp(h.vy, -3.2, 9);
+        h.vy = clamp(h.vy, -3.2, JUMP_V * 0.9);
         if (Math.random() < 0.08) this.particles.spawn(h.x, h.y + 1.5, h.z, '#ffffff', 0.25, 1, 0, 1.5, 0);
       }
     }
     if (G > 0) this.gear.step(dt, h, input, view); // (gear is for the right way up)
     // Updrafts push up; pollen just stops you from falling fast.
+    h.floating = fx.lift && view.control !== 'fly' ? FLOAT_COYOTE : Math.max(0, (h.floating || 0) - dt);
     if (fx.liftCap && view.control !== 'fly') {
-      if (fx.lift && h.vy < fx.liftCap) { h.vy = Math.min(fx.liftCap, h.vy + (this.gravity * fx.gravity + fx.lift) * dt); h.onGround = false; }
+      // (bounced: the pop out of the top goes its full height, whether or not Jump is held)
+      if (fx.lift && h.vy < fx.liftCap) { h.vy = Math.min(fx.liftCap, h.vy + (this.gravity * fx.gravity + fx.lift) * dt); h.onGround = false; h.bounced = true; }
       else if (!fx.lift) h.vy = Math.max(h.vy, -3);
     }
 
@@ -898,7 +909,7 @@ export class Game {
     const h = this.hero;
     this.flipGravity(h, 1);
     h.planet = null; h.launch = null; h.planetUp = null; h.spin = 0; h.carryV = null;
-    Object.assign(h, { x: h.respawn.x, y: h.respawn.y + 0.5, z: h.respawn.z, vx: 0, vy: 0, vz: 0, hurt: 1.5, onGround: false });
+    Object.assign(h, { x: h.respawn.x, y: h.respawn.y + 0.5, z: h.respawn.z, vx: 0, vy: 0, vz: 0, hurt: 1.5, onGround: false, floating: 0 });
     const z = this.level.zoneAt(h.x, h.y + 0.8, h.z);
     h.zone = z;
     if (z) {
